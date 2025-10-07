@@ -6,7 +6,7 @@ import java.time.LocalDate;
  * Representa una venta realizada en el sistema ComputecEFT.
  * Contiene la relación entre un cliente, un equipo vendido y la fecha de la transacción.
  * 
- * @author Miguel V.
+ * @author Miguel Vargas
  */
 public class Venta {
 

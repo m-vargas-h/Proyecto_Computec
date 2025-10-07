@@ -4,7 +4,7 @@ package model;
  * Representa un cliente registrado en el sistema ComputecEFT.
  * Contiene información personal y de contacto necesaria para realizar ventas.
  * 
- * @author Miguel
+ * @author Miguel Vargas
  */
 public class Cliente {
     

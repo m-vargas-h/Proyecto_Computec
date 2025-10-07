@@ -18,14 +18,20 @@ Computec_EFT/
 │   │   ├── app/                    # Clase principal
 │   │   │   └── SistemaComputec.java
 │   │   ├── controller/             # Lógica que conecta vista con DAO
-│   │   ├── dao/                    # DAOs para Cliente, Equipo, Venta
-│   │   ├── model/                  # Clases base: Cliente, Equipo, Desktop, Laptop, Venta
+│   │   ├── dao/                    # DAO para Cliente, Equipo, Venta
+│   │   │   ├── ClienteDAO.java
+│   │   │   ├── EquipoDAO.java
+│   │   │   ├── UsuarioDAO.java
+│   │   │   └── VentaDAO.java
+│   │   ├── model/                  # Clases base
 │   │   │   ├── Cliente.java
 │   │   │   ├── Equipo.java
 │   │   │   ├── EquipoDesktop.java
 │   │   │   ├── EquipoLaptop.java
+│   │   │   ├── Usuario.java
 │   │   │   └── Venta.java
 │   │   ├── util/                   # ConexionDB, validadores, helpers
+│   │   │   └── ConexionDB.java
 │   │   └── view/                   # MainFrame y formularios
 │   ├── nbproject/
 │   ├── build.xml

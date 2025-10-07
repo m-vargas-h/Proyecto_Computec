@@ -5,7 +5,7 @@ package model;
  * Hereda atributos comunes desde la clase Equipo y agrega detalles específicos
  * como la potencia de la fuente de poder y el factor de forma del gabinete.
  * 
- * @author Miguel
+ * @author Miguel Vargas
  */
 public class EquipoDesktop extends Equipo {
 
@@ -24,11 +24,10 @@ public class EquipoDesktop extends Equipo {
      * @param precio Precio del equipo
      * @param potenciaFuente Potencia de la fuente de poder
      * @param factorForma Factor de forma del gabinete
-     * @param tipo Tipo de equipo (desktop o laptop)
      */
     public EquipoDesktop(int idEquipo, String modelo, String cpu, int disco, String unidadDisco,
-                         int ramGb, double precio, String potenciaFuente, String factorForma, String tipo) {
-        super(idEquipo, modelo, cpu, disco, unidadDisco, ramGb, precio, tipo);
+                        int ramGb, double precio, String potenciaFuente, String factorForma) {
+        super(idEquipo, modelo, cpu, disco, unidadDisco, ramGb, precio, "desktop");
         this.potenciaFuente = potenciaFuente;
         this.factorForma = factorForma;
     }

@@ -4,7 +4,7 @@ package model;
  * Clase base que representa un equipo computacional genérico.
  * Contiene atributos comunes para desktops y laptops.
  * 
- * @author Miguel
+ * @author Miguel Vargas
  */
 public class Equipo {
     

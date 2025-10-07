@@ -5,7 +5,7 @@ package model;
  * Hereda atributos comunes desde la clase Equipo y agrega detalles específicos
  * como tamaño de pantalla, soporte táctil y cantidad de puertos USB.
  * 
- * @author Miguel
+ * @author Miguel Vargas
  */
 public class EquipoLaptop extends Equipo {
 
@@ -26,11 +26,10 @@ public class EquipoLaptop extends Equipo {
      * @param pantallaPulgadas Tamaño de pantalla en pulgadas
      * @param touch Indica si la pantalla es táctil
      * @param puertosUsb Número de puertos USB
-     * @param tipo Tipo de equipo (desktop o laptop)
      */
-    public EquipoLaptop(int idEquipo, String modelo, String cpu, int disco, String unidadDisco, int ramGb, 
-                        double precio, double pantallaPulgadas, boolean touch, int puertosUsb, String tipo) {
-        super(idEquipo, modelo, cpu, disco, unidadDisco, ramGb, precio, tipo);
+    public EquipoLaptop(int idEquipo, String modelo, String cpu, int disco, String unidadDisco,
+                        int ramGb, double precio, double pantallaPulgadas, boolean touch, int puertosUsb) {
+        super(idEquipo, modelo, cpu, disco, unidadDisco, ramGb, precio, "laptop");
         this.pantallaPulgadas = pantallaPulgadas;
         this.touch = touch;
         this.puertosUsb = puertosUsb;

@@ -6,7 +6,7 @@ package app;
 
 /**
  *
- * @author mvarg
+ * @author Miguel Vargas
  */
 public class SistemaComputec {
 
