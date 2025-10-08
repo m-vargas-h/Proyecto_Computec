@@ -26,7 +26,7 @@ public class UsuarioDAO {
      * @return Objeto Usuario si las credenciales son válidas, null si no se encuentra
      */
     public Usuario autenticar(String usuario, String clave) {
-        String sql = "SELECT * FROM usuarios WHERE usuario = ? AND clave = ?";
+        String sql = "SELECT * FROM usuario WHERE usuario = ? AND clave = ?";
 
         try (Connection conn = ConexionDB.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -59,7 +59,7 @@ public class UsuarioDAO {
      * @return true si se insertó correctamente, false si ocurrió un error
      */
     public boolean insertarUsuario(Usuario usuario) {
-        String sql = "INSERT INTO usuarios (nombre, usuario, clave, rol) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO usuario (nombre, usuario, clave, rol) VALUES (?, ?, ?, ?)";
 
         try (Connection conn = ConexionDB.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -84,7 +84,7 @@ public class UsuarioDAO {
      */
     public List<Usuario> listarUsuarios() {
         List<Usuario> usuarios = new ArrayList<>();
-        String sql = "SELECT * FROM usuarios";
+        String sql = "SELECT * FROM usuario";
 
         try (Connection conn = ConexionDB.getConnection();
              Statement stmt = conn.createStatement();

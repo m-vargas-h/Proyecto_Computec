@@ -1,0 +1,110 @@
+package view;
+
+import model.Usuario;
+
+import javax.swing.*;
+
+/**
+ * Ventana principal del sistema.
+ * Muestra opciones según el rol del usuario autenticado.
+ * 
+ * @author Miguel Vargas
+ */
+public class MainFrame extends JFrame {
+
+    private Usuario usuarioActivo;
+
+    public MainFrame(Usuario usuario) {
+        this.usuarioActivo = usuario;
+
+        setTitle("Sistema de Gestión - Rol: " + usuario.getRol());
+        setSize(800, 600);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+
+        initMenu();
+    }
+
+    /**
+     * Inicializa el menú principal según el rol del usuario.
+     */
+    private void initMenu() {
+        JMenuBar menuBar = new JMenuBar();
+
+        JMenu menuClientes = new JMenu("Clientes");
+        JMenu menuEquipos = new JMenu("Equipos");
+        JMenu menuVentas = new JMenu("Ventas");
+        JMenu menuUsuarios = new JMenu("Usuarios");
+        JMenu menuSalir = new JMenu("Salir");
+
+        menuClientes.add(new JMenuItem("Agregar Cliente"));
+        menuClientes.add(new JMenuItem("Listar Clientes"));
+
+        if (usuarioActivo.getRol().equals("administrativo")) {
+            menuEquipos.add(new JMenuItem("Agregar Equipo"));
+            menuEquipos.add(new JMenuItem("Modificar Equipo"));
+            menuUsuarios.add(new JMenuItem("Agregar Usuario"));
+            menuUsuarios.add(new JMenuItem("Listar Usuarios"));
+        }
+
+        if (usuarioActivo.getRol().equals("vendedor")) {
+            menuVentas.add(new JMenuItem("Registrar Venta"));
+            menuVentas.add(new JMenuItem("Historial de Ventas"));
+        }
+
+        // Cierre de sesión
+        JMenuItem itemCerrarSesion = new JMenuItem("Cerrar sesión");
+        itemCerrarSesion.addActionListener(e -> cerrarSesion());
+        menuSalir.add(itemCerrarSesion);
+
+        JMenuItem itemSalirSistema = new JMenuItem("Salir del sistema");
+        itemSalirSistema.addActionListener(e -> salirDelSistema());
+        menuSalir.add(itemSalirSistema);
+
+
+        menuBar.add(menuClientes);
+        if (usuarioActivo.getRol().equals("administrativo")) {
+            menuBar.add(menuEquipos);
+            menuBar.add(menuUsuarios);
+        }
+        if (usuarioActivo.getRol().equals("vendedor")) {
+            menuBar.add(menuVentas);
+        }
+        menuBar.add(menuSalir);
+
+        setJMenuBar(menuBar);
+    }
+
+    /**
+     * Cierra la sesión actual y vuelve al LoginFrame.
+     */
+    private void cerrarSesion() {
+        int confirm = JOptionPane.showConfirmDialog(
+            this,
+            "¿Deseas cerrar sesión?",
+            "Confirmar",
+            JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            dispose(); // Cierra el MainFrame
+            SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true)); // Lanza el login
+        }
+    }
+
+    /**
+     * Cierra completamente la aplicación.
+     */
+    private void salirDelSistema() {
+        int confirm = JOptionPane.showConfirmDialog(
+            this,
+            "¿Deseas salir del sistema?",
+            "Confirmar salida",
+            JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            System.exit(0);
+        }
+    }
+}

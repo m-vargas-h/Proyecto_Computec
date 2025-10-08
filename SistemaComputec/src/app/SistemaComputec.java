@@ -4,6 +4,10 @@
  */
 package app;
 
+import javax.swing.SwingUtilities;
+
+import view.LoginFrame;
+
 /**
  *
  * @author Miguel Vargas
@@ -14,7 +18,7 @@ public class SistemaComputec {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
-        // TODO code application logic here
+        SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true));
     }
-    
+
 }
