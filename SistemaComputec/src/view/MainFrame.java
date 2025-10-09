@@ -2,6 +2,8 @@ package view;
 
 import model.Usuario;
 
+import java.awt.BorderLayout;
+
 import javax.swing.*;
 
 /**
@@ -13,6 +15,7 @@ import javax.swing.*;
 public class MainFrame extends JFrame {
 
     private Usuario usuarioActivo;
+    private JPanel panelCentral;
 
     public MainFrame(Usuario usuario) {
         this.usuarioActivo = usuario;
@@ -29,6 +32,10 @@ public class MainFrame extends JFrame {
      * Inicializa el menú principal según el rol del usuario.
      */
     private void initMenu() {
+        panelCentral = new JPanel(new BorderLayout());
+        add(panelCentral, BorderLayout.CENTER);
+        cargarFormulario(new PanelBienvenida(usuarioActivo));
+
         JMenuBar menuBar = new JMenuBar();
 
         JMenu menuClientes = new JMenu("Clientes");
@@ -37,8 +44,14 @@ public class MainFrame extends JFrame {
         JMenu menuUsuarios = new JMenu("Usuarios");
         JMenu menuSalir = new JMenu("Salir");
 
-        menuClientes.add(new JMenuItem("Agregar Cliente"));
-        menuClientes.add(new JMenuItem("Listar Clientes"));
+        JMenuItem itemAgregarCliente = new JMenuItem("Agregar Cliente");
+        itemAgregarCliente.addActionListener(e -> cargarFormulario(new ClienteForm()));
+
+        JMenuItem itemListarClientes = new JMenuItem("Listar Clientes");
+        itemListarClientes.addActionListener(e -> cargarFormulario(new ClienteListPanel()));
+
+        menuClientes.add(itemAgregarCliente);
+        menuClientes.add(itemListarClientes);
 
         if (usuarioActivo.getRol().equals("administrativo")) {
             menuEquipos.add(new JMenuItem("Agregar Equipo"));
@@ -106,5 +119,17 @@ public class MainFrame extends JFrame {
         if (confirm == JOptionPane.YES_OPTION) {
             System.exit(0);
         }
+    }
+
+    /**
+     * Carga un nuevo formulario en el panel central del MainFrame.
+     * 
+     * @param panel El formulario o panel que se desea mostrar.
+     */
+    private void cargarFormulario(JPanel panel) {
+        panelCentral.removeAll();
+        panelCentral.add(panel, BorderLayout.CENTER);
+        panelCentral.revalidate();
+        panelCentral.repaint();
     }
 }

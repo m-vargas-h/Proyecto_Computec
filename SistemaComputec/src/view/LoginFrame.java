@@ -56,11 +56,12 @@ public class LoginFrame extends JFrame {
         Usuario u = usuarioDAO.autenticar(usuario, clave);
 
         if (u != null) {
-            JOptionPane.showMessageDialog(this, "Bienvenido " + u.getNombre());
+            JOptionPane.showMessageDialog(this, "Bienvenido/a " + u.getNombre());
             dispose();
             new MainFrame(u).setVisible(true);
         } else {
-            JOptionPane.showMessageDialog(this, "Credenciales inválidas", "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Credenciales inválidas", "Error", 
+                                            JOptionPane.ERROR_MESSAGE);
         }
     }
 }

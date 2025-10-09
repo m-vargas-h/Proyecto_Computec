@@ -33,8 +33,14 @@ Computec_EFT/
 │   │   ├── util/                   # ConexionDB, validadores, helpers
 │   │   │   └── ConexionDB.java
 │   │   └── view/                   # MainFrame y formularios
+│   │   │   ├── ClienteEditForm.java
+│   │   │   ├── ClienteForm.java
+│   │   │   ├── ClienteListForm.java
+│   │   │   ├── FormularioBase.java
 │   │   │   ├── LoginFrame.java
-│   │   │   └── MainFrame.java
+│   │   │   ├── MainFrame.java
+│   │   │   ├── PanelBienvenida.java
+│   │   │   └── PanelListadoBase.java
 │   ├── nbproject/
 │   ├── build.xml
 │   └── manifest.mf

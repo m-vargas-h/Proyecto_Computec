@@ -22,7 +22,8 @@ public class ClienteDAO {
      * @return true si la operación fue exitosa, false en caso contrario
      */
     public boolean insertarCliente(Cliente cliente) {
-        String sql = "INSERT INTO clientes (rut, nombre_completo, direccion, comuna, correo, telefono) VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO cliente (rut, nombre_completo, direccion, comuna, correo, telefono)" +
+            "VALUES (?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = ConexionDB.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -49,7 +50,7 @@ public class ClienteDAO {
      * @return Cliente encontrado o null si no existe
      */
     public Cliente buscarClientePorRut(String rut) {
-        String sql = "SELECT * FROM clientes WHERE rut = ?";
+        String sql = "SELECT * FROM cliente WHERE rut = ?";
 
         try (Connection conn = ConexionDB.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -82,7 +83,7 @@ public class ClienteDAO {
      */
     public List<Cliente> listarClientes() {
         List<Cliente> clientes = new ArrayList<>();
-        String sql = "SELECT * FROM clientes";
+        String sql = "SELECT * FROM cliente";
 
         try (Connection conn = ConexionDB.getConnection();
              Statement stmt = conn.createStatement();
@@ -107,13 +108,42 @@ public class ClienteDAO {
     }
 
     /**
+     * Actualiza los datos de un cliente existente en la base de datos.
+     * 
+     * @param cliente Cliente con los datos actualizados.
+     * @return true si la actualización fue exitosa, false en caso contrario.
+     */
+    public boolean actualizarCliente(Cliente cliente) {
+        String sql = "UPDATE cliente SET nombre_completo = ?, direccion = ?, comuna = ?, correo = ?," +
+            "telefono = ? WHERE rut = ?";
+
+        try (Connection conn = ConexionDB.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, cliente.getNombreCompleto());
+            stmt.setString(2, cliente.getDireccion());
+            stmt.setString(3, cliente.getComuna());
+            stmt.setString(4, cliente.getCorreo());
+            stmt.setString(5, cliente.getTelefono());
+            stmt.setString(6, cliente.getRut());
+
+            int filas = stmt.executeUpdate();
+            return filas > 0;
+
+        } catch (SQLException e) {
+            System.err.println("Error al actualizar cliente: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
      * Elimina un cliente por su RUT.
      * 
      * @param rut RUT del cliente a eliminar
      * @return true si se eliminó correctamente, false si no se encontró o falló
      */
     public boolean eliminarCliente(String rut) {
-        String sql = "DELETE FROM clientes WHERE rut = ?";
+        String sql = "DELETE FROM cliente WHERE rut = ?";
 
         try (Connection conn = ConexionDB.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
