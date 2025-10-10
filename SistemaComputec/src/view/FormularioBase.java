@@ -6,6 +6,7 @@ import java.awt.*;
 /**
  * Clase base para formularios del sistema.
  * Define la estructura visual común y botones estándar.
+ * Usa GridLayout para distribuir etiquetas y campos en dos columnas.
  * Los formularios específicos deben extender esta clase.
  * 
  * @author Miguel Vargas
@@ -61,12 +62,16 @@ public abstract class FormularioBase extends JPanel {
     /**
      * Método abstracto que debe implementar cada formulario para guardar datos.
      */
-    protected abstract void guardar();
+    protected abstract void guardar(
+
+    );
 
     /**
      * Método abstracto que debe implementar cada formulario para limpiar campos.
      */
-    protected abstract void limpiar();
+    protected abstract void limpiar(
+        
+    );
 
     /**
      * Cierra el formulario actual y limpia el panel central.

@@ -56,10 +56,10 @@ public class ClienteForm extends FormularioBase {
         String correo = txtCorreo.getText().trim();
         String telefono = txtTelefono.getText().trim();
 
-        if (rut.isEmpty() || nombre.isEmpty() || direccion.isEmpty() || comuna.isEmpty() ||
-             correo.isEmpty() || telefono.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Todos los campos son obligatorios.", 
-                                        "Error", JOptionPane.ERROR_MESSAGE);
+        if (rut.isEmpty() || nombre.isEmpty() || direccion.isEmpty() || comuna.isEmpty()
+            || correo.isEmpty() || telefono.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Todos los campos son obligatorios.",
+                                          "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -70,8 +70,8 @@ public class ClienteForm extends FormularioBase {
             JOptionPane.showMessageDialog(this, "Cliente registrado exitosamente.");
             limpiar();
         } else {
-            JOptionPane.showMessageDialog(this, "Error al registrar cliente.", 
-                                        "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Error al registrar cliente.",
+                                          "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 

@@ -5,7 +5,7 @@
 
 **ComputecEFT** es una aplicación Java con interfaz gráfica que permite gestionar la venta de equipos computacionales (desktops y laptops) registrados en una base de datos MySQL. El sistema incluye funcionalidades para registrar clientes, equipos y ventas, con una estructura de base de datos normalizada y una arquitectura Java modular.
 
-El proyecto está diseñado con enfoque en mantenibilidad, validación de datos y separación de responsabilidades. Actualmente se encuentra en fase 1.0, con login funcional, control de acceso por rol y navegación modular activa.
+El proyecto está diseñado con enfoque en mantenibilidad, validación de datos y separación de responsabilidades. Actualmente se encuentra en versión 1.1, con login funcional, control de acceso por rol y navegación modular activa, ademas ahora es posible la gestión de equipos y clientes.
 
 ---
 
@@ -36,6 +36,9 @@ Computec_EFT/
 │   │   │   ├── ClienteEditForm.java
 │   │   │   ├── ClienteForm.java
 │   │   │   ├── ClienteListForm.java
+│   │   │   ├── EquipoEditForm.java
+│   │   │   ├── EquipoForm.java
+│   │   │   ├── EquipoListForm.java
 │   │   │   ├── FormularioBase.java
 │   │   │   ├── LoginFrame.java
 │   │   │   ├── MainFrame.java
@@ -97,7 +100,7 @@ El script de creación se encuentra en [`docs/computec_db.sql`](docs/computec_db
 
 ---
 
-## ✅ Funcionalidades implementadas (v1.0)
+## ✅ Funcionalidades implementadas (v1.1)
 - **Login funcional** con validación de credenciales
 - **Control de acceso** por rol (administrativo / vendedor)
 - **MainFrame dinámico** con menú adaptado según el rol
@@ -106,17 +109,19 @@ El script de creación se encuentra en [`docs/computec_db.sql`](docs/computec_db
 - **DAO de Usuario** con autenticación, inserción y listado
 - **Conexión estable a MySQL** mediante ConexionDB
 - **Estructura modular** lista para integrar paneles funcionales
+- **Formulario “Registrar cliente”** con validación de campos
+- **Formulario “Registrar equipo”** con campos condicionales según tipo
+- **Visualización de equipos** en dos tablas separadas (desktop y laptop)
+- **Edición de equipos** con formulario dinámico y actualización en base de datos
 
 
 ## 🖥️ Funcionalidades en desarrollo
 
-- **Formulario “Registrar cliente”** con validación de campos
-- **Formulario “Registrar equipo”** con campos dinámicos según tipo
-- **Formulario “Registrar venta”** con selección de cliente y equipo
 - **Visualización de equipos** con filtros por tipo y características
-- **Gestión de usuarios desde** el rol administrativo
-- **Validación robusta** para evitar duplicados y errores de entrada
-- **Controladores intermedios** para desacoplar lógica de negocio
++ **Formulario “Registrar venta”** con selección de cliente y equipo
++ **Gestión de usuarios desde** el rol administrativo
++ **Validación robusta** para evitar duplicados y errores de entrada
++ **Controladores intermedios** para desacoplar lógica de negocio
 
 ---
 
@@ -172,5 +177,5 @@ La documentación técnica generada con Javadoc esta disponible en la carpeta [`
 ---
 
 **Autor**: Miguel Vargas
-**Versión actual**: 1.0
+**Versión actual**: 1.1
 **Fecha**: Octubre 2025

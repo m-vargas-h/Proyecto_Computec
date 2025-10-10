@@ -54,8 +54,14 @@ public class MainFrame extends JFrame {
         menuClientes.add(itemListarClientes);
 
         if (usuarioActivo.getRol().equals("administrativo")) {
-            menuEquipos.add(new JMenuItem("Agregar Equipo"));
-            menuEquipos.add(new JMenuItem("Modificar Equipo"));
+            JMenuItem itemAgregarEquipo = new JMenuItem("Agregar Equipo");
+            itemAgregarEquipo.addActionListener(e -> cargarFormulario(new EquipoForm()));
+            menuEquipos.add(itemAgregarEquipo);
+
+            JMenuItem itemListarEquipos = new JMenuItem("Listar Equipos");
+            itemListarEquipos.addActionListener(e -> cargarFormulario(new EquipoListPanel()));
+            menuEquipos.add(itemListarEquipos);
+            
             menuUsuarios.add(new JMenuItem("Agregar Usuario"));
             menuUsuarios.add(new JMenuItem("Listar Usuarios"));
         }

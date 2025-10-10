@@ -26,9 +26,12 @@ public class EquipoDAO {
      * @return true si la operación fue exitosa, false en caso contrario
      */
     public boolean insertarEquipo(Equipo equipo) {
-        String sqlBase = "INSERT INTO equipos (modelo, cpu, disco, unidad_disco, ram_gb, precio, tipo) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        String sqlDesktop = "INSERT INTO desktop_detalle (id_equipo, potencia_fuente, factor_forma) VALUES (?, ?, ?)";
-        String sqlLaptop = "INSERT INTO laptop_detalle (id_equipo, pantalla_pulgadas, touch, puertos_usb) VALUES (?, ?, ?, ?)";
+        String sqlBase = "INSERT INTO equipo (modelo, cpu, disco, unidad_disco, ram_gb, precio, tipo)" +
+            " VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sqlDesktop = "INSERT INTO desktop_detalle (id_equipo, potencia_fuente, factor_forma)" + 
+            " VALUES (?, ?, ?)";
+        String sqlLaptop = "INSERT INTO laptop_detalle (id_equipo, pantalla_pulgadas, touch, puertos_usb)" + 
+            " VALUES (?, ?, ?, ?)";
 
         try (Connection conn = ConexionDB.getConnection();
              PreparedStatement stmtBase = conn.prepareStatement(sqlBase, Statement.RETURN_GENERATED_KEYS)) {
@@ -78,13 +81,66 @@ public class EquipoDAO {
     }
 
     /**
+     * Actualiza los datos de un equipo existente en la base de datos.
+     * 
+     * @param equipo El equipo con los datos modificados.
+     * @return true si la actualización fue exitosa, false en caso contrario.
+     */
+    public boolean actualizarEquipo(Equipo equipo) {
+        String sqlBase = "UPDATE equipo SET modelo = ?, cpu = ?, disco = ?, unidad_disco = ?, ram_gb = ?," +
+            " precio = ? WHERE id_equipo = ?";
+        String sqlDesktop = "UPDATE desktop_detalle SET potencia_fuente = ?, factor_forma = ? WHERE id_equipo = ?";
+        String sqlLaptop = "UPDATE laptop_detalle SET pantalla_pulgadas = ?, touch = ?," +
+            " puertos_usb = ? WHERE id_equipo = ?";
+
+        try (Connection conn = ConexionDB.getConnection();
+            PreparedStatement stmtBase = conn.prepareStatement(sqlBase)) {
+
+            stmtBase.setString(1, equipo.getModelo());
+            stmtBase.setString(2, equipo.getCpu());
+            stmtBase.setInt(3, equipo.getDisco());
+            stmtBase.setString(4, equipo.getUnidadDisco());
+            stmtBase.setInt(5, equipo.getRamGb());
+            stmtBase.setDouble(6, equipo.getPrecio());
+            stmtBase.setInt(7, equipo.getIdEquipo());
+
+            int rowsBase = stmtBase.executeUpdate();
+            if (rowsBase == 0) return false;
+
+            if (equipo instanceof EquipoDesktop desktop) {
+                try (PreparedStatement stmtDesktop = conn.prepareStatement(sqlDesktop)) {
+                    stmtDesktop.setString(1, desktop.getPotenciaFuente());
+                    stmtDesktop.setString(2, desktop.getFactorForma());
+                    stmtDesktop.setInt(3, desktop.getIdEquipo());
+                    stmtDesktop.executeUpdate();
+                }
+            } else if (equipo instanceof EquipoLaptop laptop) {
+                try (PreparedStatement stmtLaptop = conn.prepareStatement(sqlLaptop)) {
+                    stmtLaptop.setDouble(1, laptop.getPantallaPulgadas());
+                    stmtLaptop.setBoolean(2, laptop.isTouch());
+                    stmtLaptop.setInt(3, laptop.getPuertosUsb());
+                    stmtLaptop.setInt(4, laptop.getIdEquipo());
+                    stmtLaptop.executeUpdate();
+                }
+            }
+
+            return true;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    /**
      * Busca un equipo por su ID, incluyendo detalles específicos si es Desktop o Laptop.
      * 
      * @param id ID del equipo
      * @return Objeto Equipo encontrado o null si no existe
      */
     public Equipo buscarEquipoPorId(int id) {
-        String sqlBase = "SELECT * FROM equipos WHERE id_equipo = ?";
+        String sqlBase = "SELECT * FROM equipo WHERE id_equipo = ?";
         String sqlDesktop = "SELECT * FROM desktop_detalle WHERE id_equipo = ?";
         String sqlLaptop = "SELECT * FROM laptop_detalle WHERE id_equipo = ?";
 
@@ -153,7 +209,7 @@ public class EquipoDAO {
      */
     public List<Equipo> listarEquipos() {
         List<Equipo> equipos = new ArrayList<>();
-        String sql = "SELECT id_equipo FROM equipos";
+        String sql = "SELECT id_equipo FROM equipo";
 
         try (Connection conn = ConexionDB.getConnection();
              Statement stmt = conn.createStatement();
@@ -183,7 +239,7 @@ public class EquipoDAO {
     public boolean eliminarEquipo(int id) {
         String sqlDesktop = "DELETE FROM desktop_detalle WHERE id_equipo = ?";
         String sqlLaptop = "DELETE FROM laptop_detalle WHERE id_equipo = ?";
-        String sqlBase = "DELETE FROM equipos WHERE id_equipo = ?";
+        String sqlBase = "DELETE FROM equipo WHERE id_equipo = ?";
 
         try (Connection conn = ConexionDB.getConnection()) {
             // Eliminar detalles específicos primero
