@@ -2,6 +2,7 @@ package view;
 
 import dao.UsuarioDAO;
 import model.Usuario;
+import util.Mensajes;
 
 import javax.swing.*;
 import java.awt.*;
@@ -60,8 +61,7 @@ public class LoginFrame extends JFrame {
             dispose();
             new MainFrame(u).setVisible(true);
         } else {
-            JOptionPane.showMessageDialog(this, "Credenciales inválidas", "Error", 
-                                            JOptionPane.ERROR_MESSAGE);
+            Mensajes.error("Credenciales inválidas");
         }
     }
 }

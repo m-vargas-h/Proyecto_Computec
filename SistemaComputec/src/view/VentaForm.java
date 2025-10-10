@@ -7,6 +7,7 @@ import model.Cliente;
 import model.Equipo;
 import model.Usuario;
 import model.Venta;
+import util.Mensajes;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
@@ -72,7 +73,7 @@ public class VentaForm extends FormularioBase {
                                                                     boolean isSelected, boolean cellHasFocus) {
                 super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
                 if (value instanceof Equipo) {
-                    setText(((Equipo) value).getModelo()); // Solo muestra el modelo
+                    setText(((Equipo) value).getModelo());
                 }
                 return this;
             }
@@ -111,7 +112,7 @@ public class VentaForm extends FormularioBase {
     private void buscarCliente(ActionEvent e) {
         String rut = txtRutCliente.getText().trim();
         if (rut.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingresa el RUT del cliente.");
+            Mensajes.error("Ingresa el RUT del cliente.");
             return;
         }
 
@@ -147,10 +148,9 @@ public class VentaForm extends FormularioBase {
                     lblNombreCliente.setText(clienteSeleccionado.getNombreCompleto());
                     lblCorreoCliente.setText(clienteSeleccionado.getCorreo());
                     lblTelefonoCliente.setText(clienteSeleccionado.getTelefono());
-                    JOptionPane.showMessageDialog(this, "Cliente registrado y seleccionado.");
+                    Mensajes.exito("Cliente registrado y seleccionado.");
                 } else {
-                    JOptionPane.showMessageDialog(this, "No se pudo recuperar el cliente recién creado.",
-                                                "Advertencia", JOptionPane.WARNING_MESSAGE);
+                    Mensajes.advertencia("No se pudo recuperar el cliente recién creado.");
                 }
             }
         }
@@ -162,29 +162,38 @@ public class VentaForm extends FormularioBase {
     @Override
     protected void guardar() {
         if (clienteSeleccionado == null) {
-            JOptionPane.showMessageDialog(this, "Debes buscar y seleccionar un cliente válido.");
+            Mensajes.error("Debes buscar y seleccionar un cliente válido.");
             return;
         }
 
         Equipo equipo = (Equipo) comboEquipos.getSelectedItem();
         if (equipo == null) {
-            JOptionPane.showMessageDialog(this, "Selecciona un equipo para la venta.");
+            Mensajes.error("Selecciona un equipo para la venta.");
             return;
         }
 
+        // Validación de stock
+        EquipoDAO equipoDAO = new EquipoDAO();
+        if (!equipoDAO.tieneStockDisponible(equipo.getIdEquipo())) {
+            Mensajes.advertencia("El equipo seleccionado no tiene stock disponible.");
+            return;
+        }
+
+        // Registrar la venta
         Venta venta = new Venta();
         venta.setRutCliente(clienteSeleccionado.getRut());
         venta.setIdEquipo(equipo.getIdEquipo());
-        venta.setIdVendedor(usuarioActivo.getIdUsuario()); // ✅ vendedor asignado
+        venta.setIdVendedor(usuarioActivo.getIdUsuario());
         venta.setFechaVenta(LocalDateTime.now());
 
         boolean exito = new VentaDAO().insertarVenta(venta);
         if (exito) {
-            JOptionPane.showMessageDialog(this, "Venta registrada correctamente.");
-            cerrar();
+            equipoDAO.descontarStock(equipo.getIdEquipo()); // Descuento de stock
+            Mensajes.exito("Venta registrada correctamente.");
+            cargarEquiposDisponibles();
+            limpiar();
         } else {
-            JOptionPane.showMessageDialog(this, "Error al registrar la venta.",
-                                          "Error", JOptionPane.ERROR_MESSAGE);
+            Mensajes.error("Error al registrar la venta.");
         }
     }
 

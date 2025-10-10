@@ -2,6 +2,7 @@ package view;
 
 import dao.ClienteDAO;
 import model.Cliente;
+import util.Mensajes;
 
 import javax.swing.*;
 
@@ -44,8 +45,8 @@ public class ClienteForm extends FormularioBase {
     }
 
     /**
-     * Valida los campos y guarda el cliente en la base de datos.
-     * Muestra mensajes de éxito o error según el resultado.
+     * Guarda el nuevo cliente en la base de datos tras validar los campos.
+     * Verifica que el RUT no exista previamente para evitar duplicados.
      */
     @Override
     protected void guardar() {
@@ -58,21 +59,31 @@ public class ClienteForm extends FormularioBase {
 
         if (rut.isEmpty() || nombre.isEmpty() || direccion.isEmpty() || comuna.isEmpty()
             || correo.isEmpty() || telefono.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Todos los campos son obligatorios.",
-                                          "Error", JOptionPane.ERROR_MESSAGE);
+            Mensajes.error("Todos los campos son obligatorios.");
+            return;
+        }
+
+        ClienteDAO dao = new ClienteDAO();
+
+        // Validación de rut antes de insertar
+        if (dao.existeRut(rut)) {
+         Mensajes.advertencia(
+            "El RUT " + rut + " ya se encuentra registrado.\n" + 
+            "Por favor verifica los datos o edita el cliente existente."
+            );
             return;
         }
 
         Cliente cliente = new Cliente(rut, nombre, direccion, comuna, correo, telefono);
-        boolean exito = new ClienteDAO().insertarCliente(cliente);
+        boolean exito = dao.insertarCliente(cliente);
 
         if (exito) {
-            JOptionPane.showMessageDialog(this, "Cliente registrado exitosamente.");
+            Mensajes.exito("Cliente registrado exitosamente.");
             limpiar();
         } else {
-            JOptionPane.showMessageDialog(this, "Error al registrar cliente.",
-                                          "Error", JOptionPane.ERROR_MESSAGE);
+            Mensajes.error("Error al registrar cliente.");
         }
+
     }
 
     /**

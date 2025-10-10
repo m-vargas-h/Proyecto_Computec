@@ -9,8 +9,8 @@ package model;
  */
 public class EquipoDesktop extends Equipo {
 
-    private String potenciaFuente;  //Potencia de la fuente de poder (750W, 600W, etc).
-    private String factorForma;     // Factor de forma del gabinete (ej. atx, microatx, eatx).
+    private String potenciaFuente;      //Potencia de la fuente de poder (750W, 600W, etc).
+    private FactorForma factorForma;    // Factor de forma del gabinete (ej. atx, microatx, eatx).
 
     /**
      * Constructor completo para inicializar un equipo desktop.
@@ -25,9 +25,9 @@ public class EquipoDesktop extends Equipo {
      * @param potenciaFuente Potencia de la fuente de poder
      * @param factorForma Factor de forma del gabinete
      */
-    public EquipoDesktop(int idEquipo, String modelo, String cpu, int disco, String unidadDisco,
-                        int ramGb, double precio, String potenciaFuente, String factorForma) {
-        super(idEquipo, modelo, cpu, disco, unidadDisco, ramGb, precio, "desktop");
+    public EquipoDesktop(int idEquipo, String modelo, int stock, String cpu, int disco, String unidadDisco,
+                        int ramGb, double precio, String potenciaFuente, FactorForma factorForma) {
+        super(idEquipo, modelo, stock, cpu, disco, unidadDisco, ramGb, precio, "desktop");
         this.potenciaFuente = potenciaFuente;
         this.factorForma = factorForma;
     }
@@ -49,11 +49,11 @@ public class EquipoDesktop extends Equipo {
         this.potenciaFuente = potenciaFuente;
     }
 
-    public String getFactorForma() {
+    public FactorForma getFactorForma() {
         return factorForma;
     }
 
-    public void setFactorForma(String factorForma) {
+    public void setFactorForma(FactorForma factorForma) {
         this.factorForma = factorForma;
     }
 }

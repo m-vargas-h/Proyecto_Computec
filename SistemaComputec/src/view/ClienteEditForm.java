@@ -2,6 +2,7 @@ package view;
 
 import dao.ClienteDAO;
 import model.Cliente;
+import util.Mensajes;
 
 import javax.swing.*;
 
@@ -53,8 +54,7 @@ public class ClienteEditForm extends FormularioBase {
 
         if (nombre.isEmpty() || direccion.isEmpty() || comuna.isEmpty() ||
              correo.isEmpty() || telefono.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Todos los campos son obligatorios.",
-                                             "Error", JOptionPane.ERROR_MESSAGE);
+            Mensajes.error("Todos los campos son obligatorios.");
             return;
         }
 
@@ -67,11 +67,10 @@ public class ClienteEditForm extends FormularioBase {
         boolean exito = new ClienteDAO().actualizarCliente(clienteOriginal);
 
         if (exito) {
-            JOptionPane.showMessageDialog(this, "Cliente actualizado correctamente.");
+            Mensajes.exito("Cliente actualizado correctamente.");
             cerrar();
         } else {
-            JOptionPane.showMessageDialog(this, "Error al actualizar cliente.", 
-                                            "Error", JOptionPane.ERROR_MESSAGE);
+            Mensajes.error("Error al actualizar cliente.");
         }
     }
 

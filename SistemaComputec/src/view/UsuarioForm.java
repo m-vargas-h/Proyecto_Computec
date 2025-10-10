@@ -2,6 +2,7 @@ package view;
 
 import dao.UsuarioDAO;
 import model.Usuario;
+import util.Mensajes;
 
 import javax.swing.*;
 
@@ -55,11 +56,10 @@ public class UsuarioForm extends FormularioBase {
 
         boolean exito = new UsuarioDAO().insertarUsuario(u);
         if (exito) {
-            JOptionPane.showMessageDialog(this, "Usuario registrado correctamente.");
+            Mensajes.exito("Usuario registrado correctamente.");
             cerrar();
         } else {
-            JOptionPane.showMessageDialog(this, "Error al registrar usuario.",
-                                          "Error", JOptionPane.ERROR_MESSAGE);
+            Mensajes.error("Error al registrar usuario.");
         }
     }
 

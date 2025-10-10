@@ -3,8 +3,10 @@ package dao;
 import model.Equipo;
 import model.EquipoDesktop;
 import model.EquipoLaptop;
+import model.FactorForma;
 import util.ConexionDB;
 
+import java.math.BigDecimal;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,58 +28,39 @@ public class EquipoDAO {
      * @return true si la operación fue exitosa, false en caso contrario
      */
     public boolean insertarEquipo(Equipo equipo) {
-        String sqlBase = "INSERT INTO equipo (modelo, cpu, disco, unidad_disco, ram_gb, precio, tipo)" +
-            " VALUES (?, ?, ?, ?, ?, ?, ?)";
-        String sqlDesktop = "INSERT INTO desktop_detalle (id_equipo, potencia_fuente, factor_forma)" + 
-            " VALUES (?, ?, ?)";
-        String sqlLaptop = "INSERT INTO laptop_detalle (id_equipo, pantalla_pulgadas, touch, puertos_usb)" + 
-            " VALUES (?, ?, ?, ?)";
+        String sql = "{CALL insertar_equipo(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        try (Connection conn = ConexionDB.getInstance().getConnection();
+            CallableStatement stmt = conn.prepareCall(sql)) {
 
-        try (Connection conn = ConexionDB.getConnection();
-             PreparedStatement stmtBase = conn.prepareStatement(sqlBase, Statement.RETURN_GENERATED_KEYS)) {
+            stmt.setString(1, equipo.getModelo());
+            stmt.setInt(2, equipo.getStock());
+            stmt.setString(3, equipo.getCpu());
+            stmt.setInt(4, equipo.getDisco());
+            stmt.setString(5, equipo.getUnidadDisco());
+            stmt.setInt(6, equipo.getRamGb());
+            stmt.setBigDecimal(7, BigDecimal.valueOf(equipo.getPrecio()));
+            stmt.setString(8, equipo.getTipo());
 
-            stmtBase.setString(1, equipo.getModelo());
-            stmtBase.setString(2, equipo.getCpu());
-            stmtBase.setInt(3, equipo.getDisco());
-            stmtBase.setString(4, equipo.getUnidadDisco());
-            stmtBase.setInt(5, equipo.getRamGb());
-            stmtBase.setDouble(6, equipo.getPrecio());
-            stmtBase.setString(7, equipo.getTipo());
-
-            int rows = stmtBase.executeUpdate();
-            if (rows == 0) return false;
-
-            ResultSet generatedKeys = stmtBase.getGeneratedKeys();
-            if (generatedKeys.next()) {
-                int idEquipo = generatedKeys.getInt(1);
-
-                if (equipo instanceof EquipoDesktop) {
-                    EquipoDesktop desktop = (EquipoDesktop) equipo;
-                    try (PreparedStatement stmtDesktop = conn.prepareStatement(sqlDesktop)) {
-                        stmtDesktop.setInt(1, idEquipo);
-                        stmtDesktop.setString(2, desktop.getPotenciaFuente());
-                        stmtDesktop.setString(3, desktop.getFactorForma());
-                        stmtDesktop.executeUpdate();
-                    }
-                } else if (equipo instanceof EquipoLaptop) {
-                    EquipoLaptop laptop = (EquipoLaptop) equipo;
-                    try (PreparedStatement stmtLaptop = conn.prepareStatement(sqlLaptop)) {
-                        stmtLaptop.setInt(1, idEquipo);
-                        stmtLaptop.setDouble(2, laptop.getPantallaPulgadas());
-                        stmtLaptop.setBoolean(3, laptop.isTouch());
-                        stmtLaptop.setInt(4, laptop.getPuertosUsb());
-                        stmtLaptop.executeUpdate();
-                    }
-                }
-
-                return true;
+            // Detalles según tipo
+            if (equipo.getTipo().equals("desktop") && equipo instanceof EquipoDesktop) {
+                EquipoDesktop d = (EquipoDesktop) equipo;
+                stmt.setString(9, d.getPotenciaFuente());
+                stmt.setString(10, d.getFactorForma().toString());
+                stmt.setString(11, ""); // no se usa en desktop
+            } else if (equipo.getTipo().equals("laptop") && equipo instanceof EquipoLaptop) {
+                EquipoLaptop l = (EquipoLaptop) equipo;
+                stmt.setString(9, String.valueOf(l.getPantallaPulgadas()));
+                stmt.setString(10, String.valueOf(l.isTouch()));
+                stmt.setString(11, String.valueOf(l.getPuertosUsb()));
             }
+
+            stmt.execute();
+            return true;
 
         } catch (SQLException e) {
             e.printStackTrace();
+            return false;
         }
-
-        return false;
     }
 
     /**
@@ -87,22 +70,23 @@ public class EquipoDAO {
      * @return true si la actualización fue exitosa, false en caso contrario.
      */
     public boolean actualizarEquipo(Equipo equipo) {
-        String sqlBase = "UPDATE equipo SET modelo = ?, cpu = ?, disco = ?, unidad_disco = ?, ram_gb = ?," +
-            " precio = ? WHERE id_equipo = ?";
+        String sqlBase = "UPDATE equipo SET modelo = ?, stock = ?, cpu = ?, disco = ?, unidad_disco = ?," +
+            " ram_gb = ?, precio = ? WHERE id_equipo = ?";
         String sqlDesktop = "UPDATE desktop_detalle SET potencia_fuente = ?, factor_forma = ? WHERE id_equipo = ?";
         String sqlLaptop = "UPDATE laptop_detalle SET pantalla_pulgadas = ?, touch = ?," +
             " puertos_usb = ? WHERE id_equipo = ?";
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
             PreparedStatement stmtBase = conn.prepareStatement(sqlBase)) {
 
             stmtBase.setString(1, equipo.getModelo());
-            stmtBase.setString(2, equipo.getCpu());
-            stmtBase.setInt(3, equipo.getDisco());
-            stmtBase.setString(4, equipo.getUnidadDisco());
-            stmtBase.setInt(5, equipo.getRamGb());
-            stmtBase.setDouble(6, equipo.getPrecio());
-            stmtBase.setInt(7, equipo.getIdEquipo());
+            stmtBase.setInt(2, equipo.getStock());
+            stmtBase.setString(3, equipo.getCpu());
+            stmtBase.setInt(4, equipo.getDisco());
+            stmtBase.setString(5, equipo.getUnidadDisco());
+            stmtBase.setInt(6, equipo.getRamGb());
+            stmtBase.setDouble(7, equipo.getPrecio());
+            stmtBase.setString(8, equipo.getTipo());
 
             int rowsBase = stmtBase.executeUpdate();
             if (rowsBase == 0) return false;
@@ -110,7 +94,7 @@ public class EquipoDAO {
             if (equipo instanceof EquipoDesktop desktop) {
                 try (PreparedStatement stmtDesktop = conn.prepareStatement(sqlDesktop)) {
                     stmtDesktop.setString(1, desktop.getPotenciaFuente());
-                    stmtDesktop.setString(2, desktop.getFactorForma());
+                    stmtDesktop.setString(2, desktop.getFactorForma().toString());
                     stmtDesktop.setInt(3, desktop.getIdEquipo());
                     stmtDesktop.executeUpdate();
                 }
@@ -144,7 +128,7 @@ public class EquipoDAO {
         String sqlDesktop = "SELECT * FROM desktop_detalle WHERE id_equipo = ?";
         String sqlLaptop = "SELECT * FROM laptop_detalle WHERE id_equipo = ?";
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
              PreparedStatement stmtBase = conn.prepareStatement(sqlBase)) {
 
             stmtBase.setInt(1, id);
@@ -159,17 +143,23 @@ public class EquipoDAO {
                         ResultSet rsDesktop = stmtDesktop.executeQuery();
 
                         if (rsDesktop.next()) {
-                            return new EquipoDesktop(
+                            String forma = rsDesktop.getString("factor_forma");
+                            FactorForma factorForma = FactorForma.valueOf(forma.toUpperCase());
+
+                            EquipoDesktop desktop = new EquipoDesktop(
                                 id,
                                 rsBase.getString("modelo"),
+                                rsBase.getInt("stock"),
                                 rsBase.getString("cpu"),
                                 rsBase.getInt("disco"),
                                 rsBase.getString("unidad_disco"),
                                 rsBase.getInt("ram_gb"),
                                 rsBase.getDouble("precio"),
                                 rsDesktop.getString("potencia_fuente"),
-                                rsDesktop.getString("factor_forma")
+                                factorForma
                             );
+
+                            return desktop;
                         }
                     }
                 } else if ("laptop".equalsIgnoreCase(tipo)) {
@@ -181,6 +171,7 @@ public class EquipoDAO {
                             return new EquipoLaptop(
                                 id,
                                 rsBase.getString("modelo"),
+                                rsBase.getInt("stock"),
                                 rsBase.getString("cpu"),
                                 rsBase.getInt("disco"),
                                 rsBase.getString("unidad_disco"),
@@ -211,7 +202,7 @@ public class EquipoDAO {
         List<Equipo> equipos = new ArrayList<>();
         String sql = "SELECT id_equipo FROM equipo";
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
 
@@ -241,7 +232,7 @@ public class EquipoDAO {
         String sqlLaptop = "DELETE FROM laptop_detalle WHERE id_equipo = ?";
         String sqlBase = "DELETE FROM equipo WHERE id_equipo = ?";
 
-        try (Connection conn = ConexionDB.getConnection()) {
+        try (Connection conn = ConexionDB.getInstance().getConnection()) {
             // Eliminar detalles específicos primero
             try (PreparedStatement stmtDesktop = conn.prepareStatement(sqlDesktop)) {
                 stmtDesktop.setInt(1, id);
@@ -262,5 +253,42 @@ public class EquipoDAO {
         }
 
         return false;
+    }
+
+    /**
+     * Verifica si un equipo tiene stock disponible.
+     * 
+     * @param idEquipo ID del equipo a verificar.
+     * @return true si hay stock disponible, false si no.
+     */
+    public boolean tieneStockDisponible(int idEquipo) {
+        String sql = "SELECT stock FROM equipo WHERE id_equipo = ?";
+        try (Connection conn = ConexionDB.getInstance().getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, idEquipo);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return rs.getInt("stock") > 0;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    /**
+     * Descuenta en 1 la cantidad de stock de un equipo.
+     * 
+     * @param idEquipo ID del equipo cuyo stock se descontará.
+     */
+    public void descontarStock(int idEquipo) {
+        String sql = "UPDATE equipo SET stock = stock - 1 WHERE id_equipo = ? AND stock > 0";
+        try (Connection conn = ConexionDB.getInstance().getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, idEquipo);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 }

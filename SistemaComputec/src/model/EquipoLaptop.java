@@ -27,9 +27,9 @@ public class EquipoLaptop extends Equipo {
      * @param touch Indica si la pantalla es táctil
      * @param puertosUsb Número de puertos USB
      */
-    public EquipoLaptop(int idEquipo, String modelo, String cpu, int disco, String unidadDisco,
+    public EquipoLaptop(int idEquipo, String modelo, int stock, String cpu, int disco, String unidadDisco,
                         int ramGb, double precio, double pantallaPulgadas, boolean touch, int puertosUsb) {
-        super(idEquipo, modelo, cpu, disco, unidadDisco, ramGb, precio, "laptop");
+        super(idEquipo, modelo, stock, cpu, disco, unidadDisco, ramGb, precio, "laptop");
         this.pantallaPulgadas = pantallaPulgadas;
         this.touch = touch;
         this.puertosUsb = puertosUsb;

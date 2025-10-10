@@ -10,6 +10,7 @@ public class Equipo {
     
     protected int idEquipo;         // ID del equipo, generado automáticamente por la base de datos.
     protected String modelo;        // Modelo del equipo.
+    protected int stock;            // Unidades en stock
     protected String cpu;           // Procesador del equipo.
     protected int disco;            // Capacidad de disco (valor numérico).
     protected String unidadDisco;   // Unidad de disco (GB, TB).
@@ -23,6 +24,7 @@ public class Equipo {
      * 
      * @param idEquipo ID del equipo
      * @param modelo Modelo del equipo
+     * @param stock Unidades en stock
      * @param cpu Procesador
      * @param disco Capacidad de disco
      * @param unidadDisco Unidad de disco (GB, TB)
@@ -30,10 +32,11 @@ public class Equipo {
      * @param precio Precio del equipo
      * @param tipo Tipo de equipo (desktop o laptop)
      */
-    public Equipo(int idEquipo, String modelo, String cpu, int disco, String unidadDisco,
+    public Equipo(int idEquipo, String modelo, int stock, String cpu, int disco, String unidadDisco,
                 int ramGb, double precio, String tipo) {
         this.idEquipo = idEquipo;
         this.modelo = modelo;
+        this.stock = stock;
         this.cpu = cpu;
         this.disco = disco;
         this.unidadDisco = unidadDisco;
@@ -45,7 +48,9 @@ public class Equipo {
     /**
      * Constructor vacío.
      */
-    public Equipo() {}
+    public Equipo() {
+
+    }
 
     // Getters y Setters
 
@@ -63,6 +68,14 @@ public class Equipo {
 
     public void setModelo(String modelo) {
         this.modelo = modelo;
+    }
+
+    public int getStock() {
+        return stock;
+    }
+
+    public void setStock(int stock) {
+        this.stock = stock;
     }
 
     public String getCpu() {
@@ -123,6 +136,7 @@ public class Equipo {
         return "Equipo{" +
                 "idEquipo=" + idEquipo +
                 ", modelo='" + modelo + '\'' +
+                ", stock=" + stock +
                 ", cpu='" + cpu + '\'' +
                 ", disco=" + disco +
                 ", unidadDisco='" + unidadDisco + '\'' +

@@ -81,6 +81,12 @@ public class MainFrame extends JFrame {
             menuVentas.add(itemHistorialVentas);
         }
 
+        if (usuarioActivo.getRol().equals("administrativo")) {
+            JMenuItem itemReporteVentas = new JMenuItem("Reporte de Ventas");
+            itemReporteVentas.addActionListener(e -> cargarFormulario(new ReporteVentasPanel()));
+            menuVentas.add(itemReporteVentas);
+        }
+
         // Cierre de sesión
         JMenuItem itemCerrarSesion = new JMenuItem("Cerrar sesión");
         itemCerrarSesion.addActionListener(e -> cerrarSesion());

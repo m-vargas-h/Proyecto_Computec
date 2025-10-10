@@ -2,6 +2,7 @@ package view;
 
 import dao.ClienteDAO;
 import model.Cliente;
+import util.Mensajes;
 
 import javax.swing.*;
 
@@ -68,8 +69,7 @@ public class ClienteListPanel extends PanelListadoBase {
     private void editarClienteSeleccionado() {
         int fila = tabla.getSelectedRow();
         if (fila == -1) {
-            JOptionPane.showMessageDialog(this, "Selecciona un cliente para editar.", 
-                                        "Aviso", JOptionPane.WARNING_MESSAGE);
+            Mensajes.advertencia("Selecciona un cliente para editar.");
             return;
         }
 

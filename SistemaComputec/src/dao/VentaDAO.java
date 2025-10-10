@@ -5,7 +5,9 @@ import util.ConexionDB;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * DAO para gestionar operaciones CRUD sobre la entidad Venta.
@@ -26,7 +28,7 @@ public class VentaDAO {
         String sql = "INSERT INTO venta (rut_cliente, id_equipo, id_vendedor, fecha_venta)" +
             " VALUES (?, ?, ?, ?)";
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, venta.getRutCliente());
@@ -51,7 +53,7 @@ public class VentaDAO {
     public Venta buscarVentaPorId(int idVenta) {
         String sql = "SELECT * FROM venta WHERE id_venta = ?";
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, idVenta);
@@ -83,7 +85,7 @@ public class VentaDAO {
         List<Venta> ventas = new ArrayList<>();
         String sql = "SELECT * FROM venta";
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
 
@@ -116,7 +118,7 @@ public class VentaDAO {
         List<Venta> ventas = new ArrayList<>();
         String sql = "SELECT * FROM vista_ventas_detalle WHERE nombre_vendedor = ?";
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, nombreVendedor);
@@ -131,6 +133,32 @@ public class VentaDAO {
         }
 
         return ventas;
+    }
+
+    /**
+     * Obtiene un resumen de ventas: total de ventas y monto total recaudado.
+     * Utiliza la vista vista_ventas_detalle para cálculos.
+     * 
+     * @return Mapa con claves "totalVentas" y "totalRecaudado"
+     */
+    public Map<String, Object> obtenerResumenVentas() {
+        Map<String, Object> resumen = new HashMap<>();
+        String sql = "SELECT COUNT(*) AS total_ventas, SUM(precio) AS total_recaudado FROM vista_ventas_detalle";
+
+        try (Connection conn = ConexionDB.getInstance().getConnection();
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery(sql)) {
+
+            if (rs.next()) {
+                resumen.put("totalVentas", rs.getInt("total_ventas"));
+                resumen.put("totalRecaudado", rs.getDouble("total_recaudado"));
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return resumen;
     }
 
     /**
@@ -174,7 +202,7 @@ public class VentaDAO {
             params.add(Date.valueOf(hasta));
         }
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
 
             for (int i = 0; i < params.size(); i++) {
@@ -196,6 +224,66 @@ public class VentaDAO {
         }
 
         return ventas;
+    }
+
+    /**
+     * Obtiene un resumen de ventas filtrado según los criterios proporcionados.
+     *
+     * @param vendedor Nombre del vendedor (o "Todos")
+     * @param tipoEquipo Tipo de equipo ("Desktop", "Laptop", o "Todos")
+     * @param fechaDia Fecha específica en formato YYYY-MM-DD (opcional)
+     * @param desde Fecha de inicio en formato YYYY-MM-DD (opcional)
+     * @param hasta Fecha de fin en formato YYYY-MM-DD (opcional)
+     * @return Mapa con claves "totalVentas" y "totalRecaudado"
+     */
+    public Map<String, Object> obtenerResumenFiltrado(String vendedor, String tipoEquipo, String fechaDia, 
+                                String desde, String hasta) {
+        Map<String, Object> resumen = new HashMap<>();
+        StringBuilder sql = new StringBuilder("SELECT COUNT(*) AS total_ventas, SUM(precio)" +
+            " AS total_recaudado FROM vista_ventas_detalle WHERE 1=1 ");
+        List<Object> params = new ArrayList<>();
+
+        if (!vendedor.equalsIgnoreCase("Todos")) {
+            sql.append("AND nombre_vendedor = ? ");
+            params.add(vendedor);
+        }
+        if (!tipoEquipo.equalsIgnoreCase("Todos")) {
+            sql.append("AND tipo = ? ");
+            params.add(tipoEquipo);
+        }
+        if (!fechaDia.isEmpty()) {
+            sql.append("AND DATE(fecha_venta) = ? ");
+            params.add(Date.valueOf(fechaDia));
+        }
+        if (!desde.isEmpty()) {
+            sql.append("AND DATE(fecha_venta) >= ? ");
+            params.add(Date.valueOf(desde));
+        }
+        if (!hasta.isEmpty()) {
+            sql.append("AND DATE(fecha_venta) <= ? ");
+            params.add(Date.valueOf(hasta));
+        }
+
+        try (Connection conn = ConexionDB.getInstance().getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
+
+            for (int i = 0; i < params.size(); i++) {
+                Object param = params.get(i);
+                if (param instanceof String) stmt.setString(i + 1, (String) param);
+                else if (param instanceof Date) stmt.setDate(i + 1, (Date) param);
+            }
+
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                resumen.put("totalVentas", rs.getInt("total_ventas"));
+                resumen.put("totalRecaudado", rs.getDouble("total_recaudado"));
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return resumen;
     }
 
     /**

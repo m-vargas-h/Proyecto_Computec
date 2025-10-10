@@ -147,4 +147,12 @@ public class Venta {
     public void setNombreVendedor(String nombreVendedor) {
         this.nombreVendedor = nombreVendedor;
     }
+
+    /**
+     * Representación en cadena de la venta, útil para depuración y logs.
+     */
+    @Override
+    public String toString() {
+        return "Venta #" + idVenta + " - " + modeloEquipo + " - $" + precioEquipo;
+    }
 }

@@ -22,11 +22,9 @@ public class ClienteDAO {
      * @return true si la operación fue exitosa, false en caso contrario
      */
     public boolean insertarCliente(Cliente cliente) {
-        String sql = "INSERT INTO cliente (rut, nombre_completo, direccion, comuna, correo, telefono)" +
-            "VALUES (?, ?, ?, ?, ?, ?)";
-
-        try (Connection conn = ConexionDB.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        String sql = "{CALL insertar_cliente(?, ?, ?, ?, ?, ?)}";
+        try (Connection conn = ConexionDB.getInstance().getConnection();
+            CallableStatement stmt = conn.prepareCall(sql)) {
 
             stmt.setString(1, cliente.getRut());
             stmt.setString(2, cliente.getNombreCompleto());
@@ -35,10 +33,11 @@ public class ClienteDAO {
             stmt.setString(5, cliente.getCorreo());
             stmt.setString(6, cliente.getTelefono());
 
-            return stmt.executeUpdate() > 0;
+            stmt.execute();
+            return true;
 
         } catch (SQLException e) {
-            e.printStackTrace(); // Puedes reemplazar con Logger más adelante
+            e.printStackTrace();
             return false;
         }
     }
@@ -52,7 +51,7 @@ public class ClienteDAO {
     public Cliente buscarClientePorRut(String rut) {
         String sql = "SELECT * FROM cliente WHERE rut = ?";
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, rut);
@@ -85,7 +84,7 @@ public class ClienteDAO {
         List<Cliente> clientes = new ArrayList<>();
         String sql = "SELECT * FROM cliente";
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
 
@@ -117,7 +116,7 @@ public class ClienteDAO {
         String sql = "UPDATE cliente SET nombre_completo = ?, direccion = ?, comuna = ?, correo = ?," +
             "telefono = ? WHERE rut = ?";
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
             PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, cliente.getNombreCompleto());
@@ -145,7 +144,7 @@ public class ClienteDAO {
     public boolean eliminarCliente(String rut) {
         String sql = "DELETE FROM cliente WHERE rut = ?";
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, rut);
@@ -155,5 +154,28 @@ public class ClienteDAO {
             e.printStackTrace();
             return false;
         }
+    }
+
+    /**
+     * Verifica si un cliente con el RUT dado ya existe en la base de datos.
+     * 
+     * @param rut RUT del cliente a verificar
+     * @return true si el cliente existe, false en caso contrario
+     */
+    public boolean existeRut(String rut) {
+        String sql = "SELECT COUNT(*) FROM cliente WHERE rut = ?";
+        try (Connection conn = ConexionDB.getInstance().getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, rut);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1) > 0;
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
     }
 }

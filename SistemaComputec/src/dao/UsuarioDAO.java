@@ -28,7 +28,7 @@ public class UsuarioDAO {
     public Usuario autenticar(String usuario, String clave) {
         String sql = "SELECT * FROM usuario WHERE usuario = ? AND clave = ?";
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, usuario);
@@ -61,7 +61,7 @@ public class UsuarioDAO {
     public boolean insertarUsuario(Usuario usuario) {
         String sql = "INSERT INTO usuario (nombre, usuario, clave, rol) VALUES (?, ?, ?, ?)";
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, usuario.getNombre());
@@ -86,7 +86,7 @@ public class UsuarioDAO {
         List<Usuario> usuarios = new ArrayList<>();
         String sql = "SELECT * FROM usuario";
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
 
@@ -117,7 +117,7 @@ public class UsuarioDAO {
         List<String> vendedores = new ArrayList<>();
         String sql = "SELECT usuario FROM usuario WHERE rol = 'vendedor'";
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
 
@@ -143,7 +143,7 @@ public class UsuarioDAO {
         List<Usuario> usuarios = new ArrayList<>();
         String sql = "SELECT * FROM usuario WHERE nombre LIKE ?";
 
-        try (Connection conn = ConexionDB.getConnection();
+        try (Connection conn = ConexionDB.getInstance().getConnection();
             PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, "%" + filtro + "%");

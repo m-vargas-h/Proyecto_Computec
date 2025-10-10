@@ -4,6 +4,8 @@ import dao.EquipoDAO;
 import model.Equipo;
 import model.EquipoDesktop;
 import model.EquipoLaptop;
+import model.FactorForma;
+import util.Mensajes;
 
 import javax.swing.*;
 
@@ -16,10 +18,11 @@ import javax.swing.*;
  */
 public class EquipoEditForm extends FormularioBase {
 
-    private JTextField txtModelo, txtCpu, txtDisco, txtUnidadDisco, txtRam, txtPrecio;
+    private JTextField txtModelo, txtStock, txtCpu, txtDisco, txtUnidadDisco, txtRam, txtPrecio;
     private JComboBox<String> comboTipo;
 
-    private JTextField txtPotenciaFuente, txtFactorForma;
+    private JTextField txtPotenciaFuente;
+    private JComboBox<FactorForma> comboFactorForma;
     private JTextField txtPantalla;
     private JCheckBox chkTouch;
     private JTextField txtPuertosUsb;
@@ -37,6 +40,7 @@ public class EquipoEditForm extends FormularioBase {
         this.equipoOriginal = equipo;
 
         txtModelo = new JTextField(equipo.getModelo());
+        txtStock = new JTextField(String.valueOf(equipo.getStock()));
         txtCpu = new JTextField(equipo.getCpu());
         txtDisco = new JTextField(String.valueOf(equipo.getDisco()));
         txtUnidadDisco = new JTextField(equipo.getUnidadDisco());
@@ -49,14 +53,14 @@ public class EquipoEditForm extends FormularioBase {
         comboTipo.addActionListener(e -> actualizarCamposTipo());
 
         txtPotenciaFuente = new JTextField();
-        txtFactorForma = new JTextField();
+        comboFactorForma = new JComboBox<>(FactorForma.values());
         txtPantalla = new JTextField();
         chkTouch = new JCheckBox("Pantalla táctil");
         txtPuertosUsb = new JTextField();
 
         if (equipo instanceof EquipoDesktop d) {
             txtPotenciaFuente.setText(d.getPotenciaFuente());
-            txtFactorForma.setText(d.getFactorForma());
+            comboFactorForma.setSelectedItem(d.getFactorForma());
         } else if (equipo instanceof EquipoLaptop l) {
             txtPantalla.setText(String.valueOf(l.getPantallaPulgadas()));
             chkTouch.setSelected(l.isTouch());
@@ -64,20 +68,34 @@ public class EquipoEditForm extends FormularioBase {
         }
 
         // Campos comunes
-        panelCampos.add(new JLabel("Modelo:"));         panelCampos.add(txtModelo);
-        panelCampos.add(new JLabel("CPU:"));            panelCampos.add(txtCpu);
-        panelCampos.add(new JLabel("Disco (número):")); panelCampos.add(txtDisco);
-        panelCampos.add(new JLabel("Unidad de disco:"));panelCampos.add(txtUnidadDisco);
-        panelCampos.add(new JLabel("RAM (GB):"));       panelCampos.add(txtRam);
-        panelCampos.add(new JLabel("Precio:"));         panelCampos.add(txtPrecio);
-        panelCampos.add(new JLabel("Tipo de equipo:")); panelCampos.add(comboTipo);
+        panelCampos.add(new JLabel("Modelo:"));         
+        panelCampos.add(txtModelo);
+        panelCampos.add(new JLabel("Stock:"));
+        panelCampos.add(txtStock);
+        panelCampos.add(new JLabel("CPU:"));            
+        panelCampos.add(txtCpu);
+        panelCampos.add(new JLabel("Disco (número):")); 
+        panelCampos.add(txtDisco);
+        panelCampos.add(new JLabel("Unidad de disco:"));
+        panelCampos.add(txtUnidadDisco);
+        panelCampos.add(new JLabel("RAM (GB):"));       
+        panelCampos.add(txtRam);
+        panelCampos.add(new JLabel("Precio:"));         
+        panelCampos.add(txtPrecio);
+        panelCampos.add(new JLabel("Tipo de equipo:")); 
+        panelCampos.add(comboTipo);
 
         // Campos condicionales
-        panelCampos.add(new JLabel("Potencia fuente:"));panelCampos.add(txtPotenciaFuente);
-        panelCampos.add(new JLabel("Factor de forma:"));panelCampos.add(txtFactorForma);
-        panelCampos.add(new JLabel("Pantalla (pulgadas):")); panelCampos.add(txtPantalla);
-        panelCampos.add(new JLabel("Pantalla táctil:"));     panelCampos.add(chkTouch);
-        panelCampos.add(new JLabel("Puertos USB:"));         panelCampos.add(txtPuertosUsb);
+        panelCampos.add(new JLabel("Potencia fuente:"));
+        panelCampos.add(txtPotenciaFuente);
+        panelCampos.add(new JLabel("Factor de forma:"));
+        panelCampos.add(comboFactorForma);
+        panelCampos.add(new JLabel("Pantalla (pulgadas):")); 
+        panelCampos.add(txtPantalla);
+        panelCampos.add(new JLabel("Pantalla táctil:"));     
+        panelCampos.add(chkTouch);
+        panelCampos.add(new JLabel("Puertos USB:"));         
+        panelCampos.add(txtPuertosUsb);
 
         actualizarCamposTipo();
     }
@@ -90,7 +108,7 @@ public class EquipoEditForm extends FormularioBase {
         boolean esDesktop = "desktop".equalsIgnoreCase(tipo);
 
         txtPotenciaFuente.setEnabled(esDesktop);
-        txtFactorForma.setEnabled(esDesktop);
+        comboFactorForma.setEnabled(esDesktop);
 
         txtPantalla.setEnabled(!esDesktop);
         chkTouch.setEnabled(!esDesktop);
@@ -103,14 +121,18 @@ public class EquipoEditForm extends FormularioBase {
     @Override
     protected void guardar() {
         String modelo = txtModelo.getText().trim();
+
+        int stock = Integer.parseInt(txtStock.getText().trim());
+        if (stock < 0) throw new NumberFormatException();
+        equipoOriginal.setStock(stock);
+
         String cpu = txtCpu.getText().trim();
         String unidadDisco = txtUnidadDisco.getText().trim();
 
         if (modelo.isEmpty() || cpu.isEmpty() || txtDisco.getText().trim().isEmpty()
             || unidadDisco.isEmpty() || txtRam.getText().trim().isEmpty()
             || txtPrecio.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Completa todos los campos obligatorios.",
-                                          "Error", JOptionPane.ERROR_MESSAGE);
+            Mensajes.error("Completa todos los campos obligatorios.");
             return;
         }
 
@@ -128,7 +150,9 @@ public class EquipoEditForm extends FormularioBase {
 
             if (equipoOriginal instanceof EquipoDesktop d) {
                 d.setPotenciaFuente(txtPotenciaFuente.getText().trim());
-                d.setFactorForma(txtFactorForma.getText().trim());
+
+                FactorForma forma = (FactorForma) comboFactorForma.getSelectedItem();
+                d.setFactorForma(forma);
             } else if (equipoOriginal instanceof EquipoLaptop l) {
                 l.setPantallaPulgadas(Double.parseDouble(txtPantalla.getText().trim()));
                 l.setTouch(chkTouch.isSelected());
@@ -137,16 +161,14 @@ public class EquipoEditForm extends FormularioBase {
 
             boolean exito = new EquipoDAO().actualizarEquipo(equipoOriginal);
             if (exito) {
-                JOptionPane.showMessageDialog(this, "Equipo actualizado correctamente.");
+                Mensajes.exito("Equipo actualizado correctamente.");
                 cerrar();
             } else {
-                JOptionPane.showMessageDialog(this, "Error al actualizar equipo.",
-                                              "Error", JOptionPane.ERROR_MESSAGE);
+                Mensajes.error("Error al actualizar equipo.");
             }
 
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Verifica los campos numéricos.",
-                                          "Error", JOptionPane.ERROR_MESSAGE);
+            Mensajes.error("Verifica los campos numéricos.");
         }
     }
 
@@ -156,13 +178,14 @@ public class EquipoEditForm extends FormularioBase {
     @Override
     protected void limpiar() {
         txtModelo.setText("");
+        txtStock.setText("");
         txtCpu.setText("");
         txtDisco.setText("");
         txtUnidadDisco.setText("");
         txtRam.setText("");
         txtPrecio.setText("");
         txtPotenciaFuente.setText("");
-        txtFactorForma.setText("");
+        comboFactorForma.setSelectedIndex(0);
         txtPantalla.setText("");
         chkTouch.setSelected(false);
         txtPuertosUsb.setText("");

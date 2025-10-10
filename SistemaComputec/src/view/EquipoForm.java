@@ -4,6 +4,8 @@ import dao.EquipoDAO;
 import model.Equipo;
 import model.EquipoDesktop;
 import model.EquipoLaptop;
+import model.FactorForma;
+import util.Mensajes;
 
 import javax.swing.*;
 
@@ -16,11 +18,12 @@ import javax.swing.*;
  */
 public class EquipoForm extends FormularioBase {
 
-    private JTextField txtModelo, txtCpu, txtDisco, txtUnidadDisco, txtRam, txtPrecio;
+    private JTextField txtModelo, txtStock, txtCpu, txtDisco, txtUnidadDisco, txtRam, txtPrecio;
     private JComboBox<String> comboTipo;
 
     // Campos específicos para desktop
-    private JTextField txtPotenciaFuente, txtFactorForma;
+    private JTextField txtPotenciaFuente;
+    private JComboBox<FactorForma> comboFactorForma;
 
     // Campos específicos para laptop
     private JTextField txtPantalla;
@@ -34,6 +37,7 @@ public class EquipoForm extends FormularioBase {
         super("Registro de Equipo");
 
         txtModelo = new JTextField();
+        txtStock = new JTextField();
         txtCpu = new JTextField();
         txtDisco = new JTextField();
         txtUnidadDisco = new JTextField();
@@ -44,7 +48,7 @@ public class EquipoForm extends FormularioBase {
         comboTipo.addActionListener(e -> actualizarCamposTipo());
 
         txtPotenciaFuente = new JTextField();
-        txtFactorForma = new JTextField();
+        comboFactorForma = new JComboBox<>(FactorForma.values());
 
         txtPantalla = new JTextField();
         chkTouch = new JCheckBox("Pantalla táctil");
@@ -53,6 +57,8 @@ public class EquipoForm extends FormularioBase {
         // Campos comunes
         panelCampos.add(new JLabel("Modelo:"));
         panelCampos.add(txtModelo);
+        panelCampos.add(new JLabel("Stock inicial:"));
+        panelCampos.add(txtStock);
         panelCampos.add(new JLabel("CPU:"));
         panelCampos.add(txtCpu);
         panelCampos.add(new JLabel("Disco (número):"));
@@ -70,7 +76,7 @@ public class EquipoForm extends FormularioBase {
         panelCampos.add(new JLabel("Potencia fuente:"));
         panelCampos.add(txtPotenciaFuente);
         panelCampos.add(new JLabel("Factor de forma:"));
-        panelCampos.add(txtFactorForma);
+        panelCampos.add(comboFactorForma);
         panelCampos.add(new JLabel("Pantalla (pulgadas):"));
         panelCampos.add(txtPantalla);
         panelCampos.add(new JLabel("Pantalla táctil:"));
@@ -90,7 +96,7 @@ public class EquipoForm extends FormularioBase {
 
         // Desktop
         txtPotenciaFuente.setEnabled(esDesktop);
-        txtFactorForma.setEnabled(esDesktop);
+        comboFactorForma.setEnabled(esDesktop);
 
         // Laptop
         txtPantalla.setEnabled(!esDesktop);
@@ -99,8 +105,8 @@ public class EquipoForm extends FormularioBase {
     }
 
     /**
-     * Guarda el equipo ingresado en la base de datos.
-     * Valida los campos comunes y específicos según el tipo.
+     * Guarda el equipo en la base de datos tras validar los campos.
+     * Muestra mensajes de éxito o error según corresponda.
      */
     @Override
     protected void guardar() {
@@ -111,9 +117,8 @@ public class EquipoForm extends FormularioBase {
 
         if (modelo.isEmpty() || cpu.isEmpty() || txtDisco.getText().trim().isEmpty()
             || unidadDisco.isEmpty() || txtRam.getText().trim().isEmpty()
-            || txtPrecio.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Completa todos los campos obligatorios.",
-                                          "Error", JOptionPane.ERROR_MESSAGE);
+            || txtPrecio.getText().trim().isEmpty() || txtStock.getText().trim().isEmpty()) {
+            Mensajes.error("Completa todos los campos obligatorios.");
             return;
         }
 
@@ -121,13 +126,16 @@ public class EquipoForm extends FormularioBase {
             int disco = Integer.parseInt(txtDisco.getText().trim());
             int ramGb = Integer.parseInt(txtRam.getText().trim());
             double precio = Double.parseDouble(txtPrecio.getText().trim());
+            int stock = Integer.parseInt(txtStock.getText().trim());
+            if (stock < 0) throw new NumberFormatException();
 
             Equipo equipo;
 
             if ("desktop".equalsIgnoreCase(tipo)) {
                 EquipoDesktop desktop = new EquipoDesktop();
                 desktop.setPotenciaFuente(txtPotenciaFuente.getText().trim());
-                desktop.setFactorForma(txtFactorForma.getText().trim());
+                FactorForma forma = (FactorForma) comboFactorForma.getSelectedItem();
+                desktop.setFactorForma(forma);
                 equipo = desktop;
             } else {
                 EquipoLaptop laptop = new EquipoLaptop();
@@ -143,22 +151,22 @@ public class EquipoForm extends FormularioBase {
             equipo.setUnidadDisco(unidadDisco);
             equipo.setRamGb(ramGb);
             equipo.setPrecio(precio);
+            equipo.setStock(stock);
             equipo.setTipo(tipo);
 
             boolean exito = new EquipoDAO().insertarEquipo(equipo);
             if (exito) {
-                JOptionPane.showMessageDialog(this, "Equipo registrado correctamente.");
+                Mensajes.exito("Equipo registrado correctamente.");
                 limpiar();
             } else {
-                JOptionPane.showMessageDialog(this, "Error al registrar equipo.",
-                                              "Error", JOptionPane.ERROR_MESSAGE);
+                Mensajes.error("Error al registrar equipo.");
             }
 
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Verifica los campos numéricos (disco, RAM, precio, etc).",
-                                          "Error", JOptionPane.ERROR_MESSAGE);
+            Mensajes.error("Verifica los campos numéricos (disco, RAM, precio, stock, etc).");
         }
-    }
+
+}
 
     /**
      * Limpia todos los campos del formulario.
@@ -166,13 +174,14 @@ public class EquipoForm extends FormularioBase {
     @Override
     protected void limpiar() {
         txtModelo.setText("");
+        txtStock.setText("");
         txtCpu.setText("");
         txtDisco.setText("");
         txtUnidadDisco.setText("");
         txtRam.setText("");
         txtPrecio.setText("");
         txtPotenciaFuente.setText("");
-        txtFactorForma.setText("");
+        comboFactorForma.setSelectedIndex(0);
         txtPantalla.setText("");
         chkTouch.setSelected(false);
         txtPuertosUsb.setText("");
