@@ -3,7 +3,6 @@ package view;
 import model.Usuario;
 
 import java.awt.BorderLayout;
-
 import javax.swing.*;
 
 /**
@@ -62,13 +61,24 @@ public class MainFrame extends JFrame {
             itemListarEquipos.addActionListener(e -> cargarFormulario(new EquipoListPanel()));
             menuEquipos.add(itemListarEquipos);
             
-            menuUsuarios.add(new JMenuItem("Agregar Usuario"));
-            menuUsuarios.add(new JMenuItem("Listar Usuarios"));
+            JMenuItem itemAgregarUsuario = new JMenuItem("Agregar Usuario");
+            itemAgregarUsuario.addActionListener(e -> cargarFormulario(new UsuarioForm()));
+
+            JMenuItem itemListarUsuarios = new JMenuItem("Listar Usuarios");
+            itemListarUsuarios.addActionListener(e -> cargarFormulario(new UsuarioListPanel()));
+
+            menuUsuarios.add(itemAgregarUsuario);
+            menuUsuarios.add(itemListarUsuarios);
         }
 
-        if (usuarioActivo.getRol().equals("vendedor")) {
-            menuVentas.add(new JMenuItem("Registrar Venta"));
-            menuVentas.add(new JMenuItem("Historial de Ventas"));
+        if (usuarioActivo.getRol().equals("vendedor") || usuarioActivo.getRol().equals("administrativo")) {
+            JMenuItem itemRegistrarVenta = new JMenuItem("Registrar Venta");
+            itemRegistrarVenta.addActionListener(e -> cargarFormulario(new VentaForm(usuarioActivo)));
+            menuVentas.add(itemRegistrarVenta);
+
+            JMenuItem itemHistorialVentas = new JMenuItem("Historial de Ventas");
+            itemHistorialVentas.addActionListener(e -> cargarFormulario(new VentaListPanel(usuarioActivo)));
+            menuVentas.add(itemHistorialVentas);
         }
 
         // Cierre de sesión
@@ -86,7 +96,7 @@ public class MainFrame extends JFrame {
             menuBar.add(menuEquipos);
             menuBar.add(menuUsuarios);
         }
-        if (usuarioActivo.getRol().equals("vendedor")) {
+        if (usuarioActivo.getRol().equals("vendedor") || usuarioActivo.getRol().equals("administrativo")) {
             menuBar.add(menuVentas);
         }
         menuBar.add(menuSalir);

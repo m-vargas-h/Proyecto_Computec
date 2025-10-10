@@ -3,9 +3,8 @@
 
 ## 📌 Descripción del proyecto
 
-**ComputecEFT** es una aplicación Java con interfaz gráfica que permite gestionar la venta de equipos computacionales (desktops y laptops) registrados en una base de datos MySQL. El sistema incluye funcionalidades para registrar clientes, equipos y ventas, con una estructura de base de datos normalizada y una arquitectura Java modular.
-
-El proyecto está diseñado con enfoque en mantenibilidad, validación de datos y separación de responsabilidades. Actualmente se encuentra en versión 1.1, con login funcional, control de acceso por rol y navegación modular activa, ademas ahora es posible la gestión de equipos y clientes.
+**ComputecEFT** es una aplicación Java con interfaz gráfica que permite gestionar la venta de equipos computacionales (desktops y laptops) registrados en una base de datos MySQL. El sistema incluye funcionalidades para registrar clientes, equipos, usuarios y ventas, con una estructura de base de datos normalizada y una arquitectura Java modular.
+El proyecto está diseñado con enfoque en mantenibilidad, validación de datos, separación de responsabilidades y reutilización de componentes. Actualmente se encuentra en versión 1.2, con login funcional, control de acceso por rol, navegación modular, gestión de ventas, y mantenedores completos para clientes, equipos y usuarios.
 
 ---
 
@@ -43,7 +42,11 @@ Computec_EFT/
 │   │   │   ├── LoginFrame.java
 │   │   │   ├── MainFrame.java
 │   │   │   ├── PanelBienvenida.java
-│   │   │   └── PanelListadoBase.java
+│   │   │   ├── PanelListadoBase.java
+│   │   │   ├── UsuarioForm.java
+│   │   │   ├── UsuarioListPanel.java
+│   │   │   ├── VentaForm.java
+│   │   │   └── VentaListPanel.java
 │   ├── nbproject/
 │   ├── build.xml
 │   └── manifest.mf
@@ -74,7 +77,7 @@ Computec_EFT/
 - usuario: incluye `nombre`, `usuario`, `clave`, `rol`
 - equipo: incluye `modelo`, `cpu`, `disco`, `unidad_disco`, `ram_gb, precio`, `tipo`
 - cliente: incluye `rut`, `nombre_completo`, `direccion`, `comuna`, `correo`, `telefono`
-- venta: registra `rut_cliente`, `id_equipo`, `fecha_venta`
+- venta: registra `rut_cliente`, `id_equipo`, `fecha_venta`. `id_usuario`
 
 
 ### Datos iniciales
@@ -100,19 +103,25 @@ El script de creación se encuentra en [`docs/computec_db.sql`](docs/computec_db
 
 ---
 
-## ✅ Funcionalidades implementadas (v1.1)
+## ✅ Funcionalidades implementadas (v1.2)
 - **Login funcional** con validación de credenciales
 - **Control de acceso** por rol (administrativo / vendedor)
 - **MainFrame dinámico** con menú adaptado según el rol
 - **Cierre de sesión** con retorno al LoginFrame
 - **Salida del sistema** desde el menú
-- **DAO de Usuario** con autenticación, inserción y listado
-- **Conexión estable a MySQL** mediante ConexionDB
-- **Estructura modular** lista para integrar paneles funcionales
+- **DAO completos** para Usuario, Cliente, Equipo y Venta
+- **Conexión estable a MySQL** mediante `ConexionDB` con patrón Singleton
 - **Formulario “Registrar cliente”** con validación de campos
 - **Formulario “Registrar equipo”** con campos condicionales según tipo
-- **Visualización de equipos** en dos tablas separadas (desktop y laptop)
-- **Edición de equipos** con formulario dinámico y actualización en base de datos
+- **Formulario “Registrar usuario”** accesible solo por administradores
+- **Formulario “Registrar venta”** con selección de cliente y equipo
+- **Listado de ventas con filtro** por tipo de equipo
+- **Listados reutilizables** con `PanelListadoBase`
+- **Visualización de equipos** con filtros por tipo
+- **Edición de clientes y equipo**s con formularios dinámicos
+- **Listado de usuarios** con búsqueda por nombre
+- **Estructura modular y mantenible** con herencia y reutilización de formularios
+
 
 
 ## 🖥️ Funcionalidades en desarrollo
@@ -169,13 +178,15 @@ La documentación técnica generada con Javadoc esta disponible en la carpeta [`
 
 ## 🧭 Próximos pasos
 
-- Implementar formularios de cliente, equipo y venta
-- Agregar validaciones específicas por tipo de equipo
-- Incorporar pruebas unitarias e integración
-- Mejorar experiencia visual y navegación
+- Finalizar flujo completo de ventas con validación por RUT y equipo único
+- Implementar reporte de ventas totales y monto recaudado
+- Agregar procedimientos almacenados en MySQL
+- Aplicar patrones Decorator y Command
+- Documentar pruebas unitarias
+- Preparar video de presentación y entrega fina
 
 ---
 
 **Autor**: Miguel Vargas
-**Versión actual**: 1.1
+**Versión actual**: 1.2
 **Fecha**: Octubre 2025

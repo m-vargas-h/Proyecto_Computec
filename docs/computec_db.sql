@@ -56,9 +56,11 @@ CREATE TABLE venta (
     id_venta INT AUTO_INCREMENT PRIMARY KEY,
     rut_cliente VARCHAR(12) NOT NULL,
     id_equipo INT NOT NULL,
+    id_vendedor INT NOT NULL,
     fecha_venta DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (rut_cliente) REFERENCES cliente(rut) ON DELETE CASCADE,
-    FOREIGN KEY (id_equipo) REFERENCES equipo(id_equipo) ON DELETE CASCADE
+    FOREIGN KEY (id_equipo) REFERENCES equipo(id_equipo) ON DELETE CASCADE,
+    FOREIGN KEY (id_vendedor) REFERENCES usuario(id_usuario) ON DELETE CASCADE
 );
 
 -- Insertar equipo desktop1
@@ -118,3 +120,24 @@ VALUES ('98765432-1', 'María González', 'Calle Ficticia 456', 'Valparaíso', '
 INSERT INTO usuario (nombre, usuario, clave, rol) VALUES
 ('Pilar Mamani', 'pilar_admin', 'admin123', 'administrativo'),
 ('Miguel Vargas', 'miguel_ventas', 'ventas123', 'vendedor');
+
+-- Detalle de ventas, vista que facilita recuperar informacion sin tener que 
+-- recurrir a join cada vez que se quiera consultar informacion
+CREATE VIEW vista_ventas_detalle AS
+SELECT
+    v.id_venta,
+    v.fecha_venta,
+    c.rut AS rut_cliente,
+    c.nombre_completo AS nombre_cliente,
+    c.correo AS correo_cliente,
+    c.telefono AS telefono_cliente,
+    e.id_equipo,
+    e.modelo,
+    e.tipo,
+    e.precio,
+    u.id_usuario AS id_vendedor,
+    u.usuario AS nombre_vendedor
+FROM venta v
+JOIN cliente c ON v.rut_cliente = c.rut
+JOIN equipo e ON v.id_equipo = e.id_equipo
+JOIN usuario u ON v.id_vendedor = u.id_usuario;

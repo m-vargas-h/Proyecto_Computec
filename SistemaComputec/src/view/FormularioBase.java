@@ -9,6 +9,8 @@ import java.awt.*;
  * Usa GridLayout para distribuir etiquetas y campos en dos columnas.
  * Los formularios específicos deben extender esta clase.
  * 
+ * Aplica altura fija a los campos para evitar estiramientos innecesarios.
+ * 
  * @author Miguel Vargas
  */
 public abstract class FormularioBase extends JPanel {

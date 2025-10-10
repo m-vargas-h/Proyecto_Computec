@@ -1,0 +1,204 @@
+package view;
+
+import dao.ClienteDAO;
+import dao.EquipoDAO;
+import dao.VentaDAO;
+import model.Cliente;
+import model.Equipo;
+import model.Usuario;
+import model.Venta;
+
+import javax.swing.*;
+import java.awt.event.ActionEvent;
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * Formulario para registrar una venta de equipo.
+ * Permite buscar cliente por RUT, seleccionar equipo y registrar la venta.
+ * Si el cliente no existe, permite registrarlo en el momento.
+ * 
+ * @author Miguel Vargas
+ */
+public class VentaForm extends FormularioBase {
+
+    private Usuario usuarioActivo;
+
+    private JTextField txtRutCliente;
+    private JLabel lblNombreCliente, lblCorreoCliente, lblTelefonoCliente;
+
+    private JComboBox<Equipo> comboEquipos;
+    private JLabel lblPrecioEquipo;
+
+    private JButton btnBuscarCliente;
+
+    private Cliente clienteSeleccionado;
+
+    /**
+     * Constructor principal del formulario de ventas.
+     * 
+     * @param usuarioActivo Usuario que registra la venta
+     */
+    public VentaForm(Usuario usuarioActivo) {
+        super("Registrar Venta");
+        this.usuarioActivo = usuarioActivo;
+
+        txtRutCliente = new JTextField();
+        lblNombreCliente = new JLabel("-");
+        lblCorreoCliente = new JLabel("-");
+        lblTelefonoCliente = new JLabel("-");
+
+        comboEquipos = new JComboBox<>();
+        lblPrecioEquipo = new JLabel("-");
+
+        btnBuscarCliente = new JButton("Buscar Cliente");
+
+        // Campos cliente
+        panelCampos.add(new JLabel("RUT Cliente:")); panelCampos.add(txtRutCliente);
+        panelCampos.add(new JLabel("")); panelCampos.add(btnBuscarCliente);
+        panelCampos.add(new JLabel("Nombre:")); panelCampos.add(lblNombreCliente);
+        panelCampos.add(new JLabel("Correo:")); panelCampos.add(lblCorreoCliente);
+        panelCampos.add(new JLabel("Teléfono:")); panelCampos.add(lblTelefonoCliente);
+
+        // Campos equipo
+        panelCampos.add(new JLabel("Equipo:")); panelCampos.add(comboEquipos);
+        panelCampos.add(new JLabel("Precio:")); panelCampos.add(lblPrecioEquipo);
+
+        cargarEquiposDisponibles();
+
+        comboEquipos.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public java.awt.Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                                                                    boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if (value instanceof Equipo) {
+                    setText(((Equipo) value).getModelo()); // Solo muestra el modelo
+                }
+                return this;
+            }
+        });
+
+        comboEquipos.addActionListener(e -> {
+            Equipo seleccionado = (Equipo) comboEquipos.getSelectedItem();
+            if (seleccionado != null) {
+                lblPrecioEquipo.setText("$" + seleccionado.getPrecio());
+            } else {
+                lblPrecioEquipo.setText("-");
+            }
+        });
+
+
+        btnBuscarCliente.addActionListener(this::buscarCliente);
+    }
+
+    /**
+     * Carga los equipos disponibles desde la base de datos al combo.
+     */
+    private void cargarEquiposDisponibles() {
+        List<Equipo> equipos = new EquipoDAO().listarEquipos();
+        comboEquipos.removeAllItems();
+        for (Equipo eq : equipos) {
+            comboEquipos.addItem(eq);
+        }
+    }
+
+    /**
+     * Busca el cliente por RUT y actualiza los campos.
+     * Si no existe, ofrece registrarlo.
+     * 
+     * @param e Evento de acción del botón
+     */
+    private void buscarCliente(ActionEvent e) {
+        String rut = txtRutCliente.getText().trim();
+        if (rut.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingresa el RUT del cliente.");
+            return;
+        }
+
+        ClienteDAO dao = new ClienteDAO();
+        clienteSeleccionado = dao.buscarClientePorRut(rut);
+
+        if (clienteSeleccionado != null) {
+            lblNombreCliente.setText(clienteSeleccionado.getNombreCompleto());
+            lblCorreoCliente.setText(clienteSeleccionado.getCorreo());
+            lblTelefonoCliente.setText(clienteSeleccionado.getTelefono());
+        } else {
+            int opcion = JOptionPane.showConfirmDialog(this,
+                "El cliente no existe. ¿Deseas registrarlo ahora?",
+                "Cliente no encontrado",
+                JOptionPane.YES_NO_OPTION);
+
+            if (opcion == JOptionPane.YES_OPTION) {
+                // Crear formulario de cliente
+                ClienteForm form = new ClienteForm();
+
+                // Crear ventana modal
+                JDialog dialogo = new JDialog((JFrame) SwingUtilities.getWindowAncestor(this), "Registrar Cliente", true);
+                dialogo.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+                dialogo.setContentPane(form);
+                dialogo.pack();
+                dialogo.setLocationRelativeTo(this);
+                dialogo.setVisible(true); // espera hasta que se cierre
+
+                // Reintenta buscar el cliente por RUT
+                clienteSeleccionado = dao.buscarClientePorRut(rut);
+
+                if (clienteSeleccionado != null) {
+                    lblNombreCliente.setText(clienteSeleccionado.getNombreCompleto());
+                    lblCorreoCliente.setText(clienteSeleccionado.getCorreo());
+                    lblTelefonoCliente.setText(clienteSeleccionado.getTelefono());
+                    JOptionPane.showMessageDialog(this, "Cliente registrado y seleccionado.");
+                } else {
+                    JOptionPane.showMessageDialog(this, "No se pudo recuperar el cliente recién creado.",
+                                                "Advertencia", JOptionPane.WARNING_MESSAGE);
+                }
+            }
+        }
+    }
+
+    /**
+     * Guarda la venta en la base de datos.
+     */
+    @Override
+    protected void guardar() {
+        if (clienteSeleccionado == null) {
+            JOptionPane.showMessageDialog(this, "Debes buscar y seleccionar un cliente válido.");
+            return;
+        }
+
+        Equipo equipo = (Equipo) comboEquipos.getSelectedItem();
+        if (equipo == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona un equipo para la venta.");
+            return;
+        }
+
+        Venta venta = new Venta();
+        venta.setRutCliente(clienteSeleccionado.getRut());
+        venta.setIdEquipo(equipo.getIdEquipo());
+        venta.setIdVendedor(usuarioActivo.getIdUsuario()); // ✅ vendedor asignado
+        venta.setFechaVenta(LocalDateTime.now());
+
+        boolean exito = new VentaDAO().insertarVenta(venta);
+        if (exito) {
+            JOptionPane.showMessageDialog(this, "Venta registrada correctamente.");
+            cerrar();
+        } else {
+            JOptionPane.showMessageDialog(this, "Error al registrar la venta.",
+                                          "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /**
+     * Limpia los campos del formulario.
+     */
+    @Override
+    protected void limpiar() {
+        txtRutCliente.setText("");
+        lblNombreCliente.setText("-");
+        lblCorreoCliente.setText("-");
+        lblTelefonoCliente.setText("-");
+        comboEquipos.setSelectedIndex(-1);
+        lblPrecioEquipo.setText("-");
+        clienteSeleccionado = null;
+    }
+}

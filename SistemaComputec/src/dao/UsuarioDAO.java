@@ -107,4 +107,64 @@ public class UsuarioDAO {
 
         return usuarios;
     }
+
+    /**
+     * Lista todos los usuarios con rol "vendedor".
+     * 
+     * @return Lista de nombres de usuario vendedores
+     */
+    public List<String> listarVendedores() {
+        List<String> vendedores = new ArrayList<>();
+        String sql = "SELECT usuario FROM usuario WHERE rol = 'vendedor'";
+
+        try (Connection conn = ConexionDB.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+                vendedores.add(rs.getString("usuario"));
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return vendedores;
+    }
+
+    /**
+     * Busca usuarios cuyo nombre contenga el texto proporcionado.
+     * Utiliza una consulta LIKE para coincidencias parciales.
+     *
+     * @param filtro Texto a buscar dentro del nombre del usuario
+     * @return Lista de usuarios que coinciden con el filtro
+     */
+    public List<Usuario> buscarPorNombre(String filtro) {
+        List<Usuario> usuarios = new ArrayList<>();
+        String sql = "SELECT * FROM usuario WHERE nombre LIKE ?";
+
+        try (Connection conn = ConexionDB.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, "%" + filtro + "%");
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                Usuario usuario = new Usuario(
+                    rs.getInt("id_usuario"),
+                    rs.getString("nombre"),
+                    rs.getString("usuario"),
+                    rs.getString("clave"),
+                    rs.getString("rol")
+                );
+                usuarios.add(usuario);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return usuarios;
+    }
+
 }
