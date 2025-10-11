@@ -8,9 +8,11 @@ import model.Equipo;
 import model.Usuario;
 import model.Venta;
 import util.Mensajes;
+import decorator.*;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -24,15 +26,13 @@ import java.util.List;
 public class VentaForm extends FormularioBase {
 
     private Usuario usuarioActivo;
-
     private JTextField txtRutCliente;
     private JLabel lblNombreCliente, lblCorreoCliente, lblTelefonoCliente;
-
     private JComboBox<Equipo> comboEquipos;
     private JLabel lblPrecioEquipo;
-
     private JButton btnBuscarCliente;
-
+    private JCheckBox chkEstudiante;
+    private JLabel lblMontoFinal;
     private Cliente clienteSeleccionado;
 
     /**
@@ -65,6 +65,16 @@ public class VentaForm extends FormularioBase {
         panelCampos.add(new JLabel("Equipo:")); panelCampos.add(comboEquipos);
         panelCampos.add(new JLabel("Precio:")); panelCampos.add(lblPrecioEquipo);
 
+        // Descuento estudiante
+        chkEstudiante = new JCheckBox("Aplicar descuento estudiante (15%)");
+        panelCampos.add(new JLabel(""));
+        panelCampos.add(chkEstudiante);
+
+        // Monto final 
+        lblMontoFinal = new JLabel("-");
+        panelCampos.add(new JLabel("Monto final:"));
+        panelCampos.add(lblMontoFinal);
+
         cargarEquiposDisponibles();
 
         comboEquipos.setRenderer(new DefaultListCellRenderer() {
@@ -83,12 +93,35 @@ public class VentaForm extends FormularioBase {
             Equipo seleccionado = (Equipo) comboEquipos.getSelectedItem();
             if (seleccionado != null) {
                 lblPrecioEquipo.setText("$" + seleccionado.getPrecio());
+
+                // Calcular monto final con descuento si está marcado
+                double precioBase = seleccionado.getPrecio();
+                Descuento descuento = new SinDescuento();
+                if (chkEstudiante.isSelected()) {
+                    descuento = new DescuentoEstudiante(descuento);
+                }
+                double precioFinal = descuento.aplicar(precioBase, seleccionado);
+                lblMontoFinal.setText("$" + precioFinal);
             } else {
                 lblPrecioEquipo.setText("-");
+                lblMontoFinal.setText("-");
             }
         });
 
+        chkEstudiante.addItemListener(e -> {
+            Equipo seleccionado = (Equipo) comboEquipos.getSelectedItem();
+            if (seleccionado != null) {
+                double precioBase = seleccionado.getPrecio();
+                Descuento descuento = new SinDescuento();
+                if (chkEstudiante.isSelected()) {
+                    descuento = new DescuentoEstudiante(descuento);
+                }
+                double precioFinal = descuento.aplicar(precioBase, seleccionado);
+                lblMontoFinal.setText("$" + precioFinal);
+            }
+        });
 
+        btnGuardar.setText("Confirmar");
         btnBuscarCliente.addActionListener(this::buscarCliente);
     }
 
@@ -179,12 +212,23 @@ public class VentaForm extends FormularioBase {
             return;
         }
 
+        // Cálculo de precio con descuento
+        double precioBase = equipo.getPrecio();
+        Descuento descuento = new SinDescuento();
+
+        if (chkEstudiante.isSelected()) {
+            descuento = new DescuentoEstudiante(descuento);
+        }
+
+        double precioFinal = descuento.aplicar(precioBase, equipo);
+
         // Registrar la venta
         Venta venta = new Venta();
         venta.setRutCliente(clienteSeleccionado.getRut());
         venta.setIdEquipo(equipo.getIdEquipo());
         venta.setIdVendedor(usuarioActivo.getIdUsuario());
         venta.setFechaVenta(LocalDateTime.now());
+        venta.setMontoVenta(BigDecimal.valueOf(precioFinal));
 
         boolean exito = new VentaDAO().insertarVenta(venta);
         if (exito) {
@@ -209,5 +253,6 @@ public class VentaForm extends FormularioBase {
         comboEquipos.setSelectedIndex(-1);
         lblPrecioEquipo.setText("-");
         clienteSeleccionado = null;
+        chkEstudiante.setSelected(false);
     }
 }

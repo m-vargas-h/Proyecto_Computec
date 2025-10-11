@@ -1,5 +1,6 @@
 package model;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -15,8 +16,9 @@ public class Venta {
     private int idEquipo;
     private int idVendedor;
     private LocalDateTime fechaVenta;
+    private BigDecimal montoVenta;
 
-    // Datos enriquecidos desde la vista
+    // Datos obtenidos desde la vista
     private String nombreCliente;
     private String correoCliente;
     private String telefonoCliente;
@@ -146,6 +148,14 @@ public class Venta {
 
     public void setNombreVendedor(String nombreVendedor) {
         this.nombreVendedor = nombreVendedor;
+    }
+
+    public BigDecimal getMontoVenta() { 
+        return montoVenta; 
+    }
+
+    public void setMontoVenta(BigDecimal montoVenta) { 
+        this.montoVenta = montoVenta; 
     }
 
     /**

@@ -25,16 +25,17 @@ public class VentaDAO {
      * @return true si la operación fue exitosa, false en caso contrario
      */
     public boolean insertarVenta(Venta venta) {
-        String sql = "INSERT INTO venta (rut_cliente, id_equipo, id_vendedor, fecha_venta)" +
-            " VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO venta (rut_cliente, id_equipo, id_vendedor, fecha_venta, monto_venta) " +
+                    "VALUES (?, ?, ?, ?, ?)";
 
         try (Connection conn = ConexionDB.getInstance().getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, venta.getRutCliente());
             stmt.setInt(2, venta.getIdEquipo());
             stmt.setInt(3, venta.getIdVendedor());
             stmt.setTimestamp(4, Timestamp.valueOf(venta.getFechaVenta()));
+            stmt.setBigDecimal(5, venta.getMontoVenta());
 
             return stmt.executeUpdate() > 0;
 
