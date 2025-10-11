@@ -4,7 +4,8 @@
 ## 📌 Descripción del proyecto
 
 **ComputecEFT** es una aplicación Java con interfaz gráfica que permite gestionar la venta de equipos computacionales (desktops y laptops) registrados en una base de datos MySQL. El sistema incluye funcionalidades para registrar clientes, equipos, usuarios y ventas, con una estructura de base de datos normalizada y una arquitectura Java modular.
-El proyecto está diseñado con enfoque en mantenibilidad, validación de datos, separación de responsabilidades y reutilización de componentes. Actualmente se encuentra en versión 1.2, con login funcional, control de acceso por rol, navegación modular, gestión de ventas, y mantenedores completos para clientes, equipos y usuarios.
+El proyecto está diseñado con enfoque en mantenibilidad, validación de datos, separación de responsabilidades y reutilización de componentes. Actualmente se encuentra en versión 1.3, con mejoras en la lógica de ventas, aplicación de descuentos mediante patrón Decorator, persistencia del monto final, y visualización dinámica en la interfaz.
+
 
 ---
 
@@ -12,37 +13,43 @@ El proyecto está diseñado con enfoque en mantenibilidad, validación de datos,
 
 ```
 Computec_EFT/
-├── SistemaVomputec/                # Proyecto Java (NetBeans, IntelliJ, etc.)
+├── SistemaVomputec/                      # Proyecto Java (NetBeans, IntelliJ, etc.)
 │   ├── src/
-│   │   ├── app/                    # Clase principal
+│   │   ├── app/                          # Clase principal
 │   │   │   └── SistemaComputec.java
-│   │   ├── controller/             # Lógica que conecta vista con DAO
-│   │   ├── dao/                    # DAO para Cliente, Equipo, Venta
+│   │   ├── dao/                          # DAO para Cliente, Equipo, Venta
 │   │   │   ├── ClienteDAO.java
 │   │   │   ├── EquipoDAO.java
 │   │   │   ├── UsuarioDAO.java
 │   │   │   └── VentaDAO.java
-│   │   ├── model/                  # Clases base
+│   │   ├── decorator/                    # Lógica de descuentos
+│   │   │   ├── Descuento.java
+│   │   │   ├── DescuentoEstudiante.java
+│   │   │   └── SinDescuento.java
+│   │   ├── model/                        # Clases base
 │   │   │   ├── Cliente.java
 │   │   │   ├── Equipo.java
 │   │   │   ├── EquipoDesktop.java
 │   │   │   ├── EquipoLaptop.java
+│   │   │   ├── FactorForma.java
 │   │   │   ├── Usuario.java
 │   │   │   └── Venta.java
-│   │   ├── util/                   # ConexionDB, validadores, helpers
-│   │   │   └── ConexionDB.java
-│   │   └── view/                   # MainFrame y formularios
+│   │   ├── util/                         # ConexionDB, validadores, helpers
+│   │   │   ├── ConexionDB.java
+│   │   │   └── Mensajes.java
+│   │   └── view/                         # MainFrame y formularios
 │   │   │   ├── ClienteEditForm.java
 │   │   │   ├── ClienteForm.java
 │   │   │   ├── ClienteListForm.java
 │   │   │   ├── EquipoEditForm.java
 │   │   │   ├── EquipoForm.java
-│   │   │   ├── EquipoListForm.java
+│   │   │   ├── EquipoListPanel.java
 │   │   │   ├── FormularioBase.java
 │   │   │   ├── LoginFrame.java
 │   │   │   ├── MainFrame.java
 │   │   │   ├── PanelBienvenida.java
 │   │   │   ├── PanelListadoBase.java
+│   │   │   ├── ReporteVentasPanel.java
 │   │   │   ├── UsuarioForm.java
 │   │   │   ├── UsuarioListPanel.java
 │   │   │   ├── VentaForm.java
@@ -50,12 +57,12 @@ Computec_EFT/
 │   ├── nbproject/
 │   ├── build.xml
 │   └── manifest.mf
-├── docs/                           # Documentación técnica, UML, SQL, Javadoc
+├── docs/                                 # Documentación técnica, UML, SQL, Javadoc
 │   ├── UML_ComputecEFT/            
 │   ├── Computec_DB.sql             
 │   └── javadoc/                    
-├── lib/                            # Librerías externas (.jar)
-└── README.md                       # Archivo de documentación principal
+├── lib/                                  # Librerías externas (.jar)
+└── README.md                             # Archivo de documentación principal
 
 ```
 
@@ -77,7 +84,7 @@ Computec_EFT/
 - usuario: incluye `nombre`, `usuario`, `clave`, `rol`
 - equipo: incluye `modelo`, `cpu`, `disco`, `unidad_disco`, `ram_gb, precio`, `tipo`
 - cliente: incluye `rut`, `nombre_completo`, `direccion`, `comuna`, `correo`, `telefono`
-- venta: registra `rut_cliente`, `id_equipo`, `fecha_venta`. `id_usuario`
+- venta: registra `rut_cliente`, `id_equipo`, `fecha_venta`, `id_usuario`, `monto_venta`
 
 
 ### Datos iniciales
@@ -103,7 +110,13 @@ El script de creación se encuentra en [`docs/computec_db.sql`](docs/computec_db
 
 ---
 
-## ✅ Funcionalidades implementadas (v1.2)
+## ✅ Funcionalidades implementadas (v1.3)
+- Aplicación del **patrón Decorator** para descuentos:
+  - `SinDescuento`, `DescuentoEstudiante`
+- **Formulario de ventas** actualizado:
+  - Checkbox para aplicar descuento estudiante (15%)
+  - Cálculo dinámico del monto final con descuento
+  - Visualización del monto final en la interfa
 - **Login funcional** con validación de credenciales
 - **Control de acceso** por rol (administrativo / vendedor)
 - **MainFrame dinámico** con menú adaptado según el rol
@@ -122,13 +135,9 @@ El script de creación se encuentra en [`docs/computec_db.sql`](docs/computec_db
 - **Listado de usuarios** con búsqueda por nombre
 - **Estructura modular y mantenible** con herencia y reutilización de formularios
 
-
-
 ## 🖥️ Funcionalidades en desarrollo
 
 - **Visualización de equipos** con filtros por tipo y características
-+ **Formulario “Registrar venta”** con selección de cliente y equipo
-+ **Gestión de usuarios desde** el rol administrativo
 + **Validación robusta** para evitar duplicados y errores de entrada
 + **Controladores intermedios** para desacoplar lógica de negocio
 
@@ -178,15 +187,12 @@ La documentación técnica generada con Javadoc esta disponible en la carpeta [`
 
 ## 🧭 Próximos pasos
 
-- Finalizar flujo completo de ventas con validación por RUT y equipo único
-- Implementar reporte de ventas totales y monto recaudado
-- Agregar procedimientos almacenados en MySQL
-- Aplicar patrones Decorator y Command
-- Documentar pruebas unitarias
-- Preparar video de presentación y entrega fina
+- Aplicar patrón Command para encapsular acciones como registrar venta y actualizar stock
+- Implementar pruebas unitarias con JUnit
+- Generar reportes de ventas por vendedor y por tipo de equipo
 
 ---
 
 **Autor**: Miguel Vargas
-**Versión actual**: 1.2
+**Versión actual**: 1.3
 **Fecha**: Octubre 2025
