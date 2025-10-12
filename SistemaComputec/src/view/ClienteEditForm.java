@@ -1,8 +1,9 @@
 package view;
 
-import dao.ClienteDAO;
 import model.Cliente;
 import util.Mensajes;
+import command.ActualizarClienteCommand;
+import command.Invoker;
 
 import javax.swing.*;
 
@@ -44,6 +45,10 @@ public class ClienteEditForm extends FormularioBase {
         panelCampos.add(txtTelefono);
     }
 
+    /**
+     * Guarda los cambios realizados en el cliente.
+     * Valida los campos y ejecuta el comando de actualización.
+     */
     @Override
     protected void guardar() {
         String nombre = txtNombre.getText().trim();
@@ -53,7 +58,7 @@ public class ClienteEditForm extends FormularioBase {
         String telefono = txtTelefono.getText().trim();
 
         if (nombre.isEmpty() || direccion.isEmpty() || comuna.isEmpty() ||
-             correo.isEmpty() || telefono.isEmpty()) {
+            correo.isEmpty() || telefono.isEmpty()) {
             Mensajes.error("Todos los campos son obligatorios.");
             return;
         }
@@ -64,14 +69,10 @@ public class ClienteEditForm extends FormularioBase {
         clienteOriginal.setCorreo(correo);
         clienteOriginal.setTelefono(telefono);
 
-        boolean exito = new ClienteDAO().actualizarCliente(clienteOriginal);
+        // Ejecutar comando
+        new Invoker().ejecutar(new ActualizarClienteCommand(clienteOriginal));
 
-        if (exito) {
-            Mensajes.exito("Cliente actualizado correctamente.");
-            cerrar();
-        } else {
-            Mensajes.error("Error al actualizar cliente.");
-        }
+        cerrar();
     }
 
     @Override

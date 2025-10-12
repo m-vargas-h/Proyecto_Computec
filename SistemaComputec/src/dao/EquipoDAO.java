@@ -70,8 +70,8 @@ public class EquipoDAO {
      * @return true si la actualización fue exitosa, false en caso contrario.
      */
     public boolean actualizarEquipo(Equipo equipo) {
-        String sqlBase = "UPDATE equipo SET modelo = ?, stock = ?, cpu = ?, disco = ?, unidad_disco = ?," +
-            " ram_gb = ?, precio = ? WHERE id_equipo = ?";
+        String sqlBase = "UPDATE equipo SET modelo = ?, stock = ?, cpu = ?, disco = ?, unidad_disco = ?,"
+            + " ram_gb = ?, precio = ?, tipo = ? WHERE id_equipo = ?";
         String sqlDesktop = "UPDATE desktop_detalle SET potencia_fuente = ?, factor_forma = ? WHERE id_equipo = ?";
         String sqlLaptop = "UPDATE laptop_detalle SET pantalla_pulgadas = ?, touch = ?," +
             " puertos_usb = ? WHERE id_equipo = ?";
@@ -87,6 +87,7 @@ public class EquipoDAO {
             stmtBase.setInt(6, equipo.getRamGb());
             stmtBase.setDouble(7, equipo.getPrecio());
             stmtBase.setString(8, equipo.getTipo());
+            stmtBase.setInt(9, equipo.getIdEquipo());
 
             int rowsBase = stmtBase.executeUpdate();
             if (rowsBase == 0) return false;

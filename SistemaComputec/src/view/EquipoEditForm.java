@@ -1,11 +1,12 @@
 package view;
 
-import dao.EquipoDAO;
 import model.Equipo;
 import model.EquipoDesktop;
 import model.EquipoLaptop;
 import model.FactorForma;
 import util.Mensajes;
+import command.ActualizarEquipoCommand;
+import command.Invoker;
 
 import javax.swing.*;
 
@@ -150,7 +151,6 @@ public class EquipoEditForm extends FormularioBase {
 
             if (equipoOriginal instanceof EquipoDesktop d) {
                 d.setPotenciaFuente(txtPotenciaFuente.getText().trim());
-
                 FactorForma forma = (FactorForma) comboFactorForma.getSelectedItem();
                 d.setFactorForma(forma);
             } else if (equipoOriginal instanceof EquipoLaptop l) {
@@ -159,13 +159,9 @@ public class EquipoEditForm extends FormularioBase {
                 l.setPuertosUsb(Integer.parseInt(txtPuertosUsb.getText().trim()));
             }
 
-            boolean exito = new EquipoDAO().actualizarEquipo(equipoOriginal);
-            if (exito) {
-                Mensajes.exito("Equipo actualizado correctamente.");
-                cerrar();
-            } else {
-                Mensajes.error("Error al actualizar equipo.");
-            }
+            // Ejecutar comando
+            new Invoker().ejecutar(new ActualizarEquipoCommand(equipoOriginal));
+            cerrar();
 
         } catch (NumberFormatException ex) {
             Mensajes.error("Verifica los campos numéricos.");

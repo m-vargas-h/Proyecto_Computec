@@ -4,8 +4,8 @@
 ## 📌 Descripción del proyecto
 
 **ComputecEFT** es una aplicación Java con interfaz gráfica que permite gestionar la venta de equipos computacionales (desktops y laptops) registrados en una base de datos MySQL. El sistema incluye funcionalidades para registrar clientes, equipos, usuarios y ventas, con una estructura de base de datos normalizada y una arquitectura Java modular.
-El proyecto está diseñado con enfoque en mantenibilidad, validación de datos, separación de responsabilidades y reutilización de componentes. Actualmente se encuentra en versión 1.3, con mejoras en la lógica de ventas, aplicación de descuentos mediante patrón Decorator, persistencia del monto final, y visualización dinámica en la interfaz.
 
+El proyecto está diseñado con enfoque en mantenibilidad, validación de datos, separación de responsabilidades y reutilización de componentes. Actualmente se encuentra en versión 1.3, con mejoras en la lógica de ventas, aplicación de descuentos mediante patrón Decorator, encapsulación de acciones con Command, generación de reportes en PDF, y visualización dinámica en la interfaz.
 
 ---
 
@@ -13,20 +13,29 @@ El proyecto está diseñado con enfoque en mantenibilidad, validación de datos,
 
 ```
 Computec_EFT/
-├── SistemaVomputec/                      # Proyecto Java (NetBeans, IntelliJ, etc.)
+├── SistemaVomputec/                      
 │   ├── src/
-│   │   ├── app/                          # Clase principal
+│   │   ├── app/                          
 │   │   │   └── SistemaComputec.java
-│   │   ├── dao/                          # DAO para Cliente, Equipo, Venta
+│   │   ├── command/                      
+│   │   │   ├── ActualizarClienteCommand.java
+│   │   │   ├── ActualizarEquipoCommand.java
+│   │   │   ├── Command.java
+│   │   │   ├── Invoker.java
+│   │   │   ├── RegistrarClienteCommand.java
+│   │   │   ├── RegistrarEquipoCommand.java
+│   │   │   ├── RegistrarUsuarioCommand.java
+│   │   │   └── RegistrarVentaCommand.java
+│   │   ├── dao/                         
 │   │   │   ├── ClienteDAO.java
 │   │   │   ├── EquipoDAO.java
 │   │   │   ├── UsuarioDAO.java
 │   │   │   └── VentaDAO.java
-│   │   ├── decorator/                    # Lógica de descuentos
+│   │   ├── decorator/                 
 │   │   │   ├── Descuento.java
 │   │   │   ├── DescuentoEstudiante.java
 │   │   │   └── SinDescuento.java
-│   │   ├── model/                        # Clases base
+│   │   ├── model/                   
 │   │   │   ├── Cliente.java
 │   │   │   ├── Equipo.java
 │   │   │   ├── EquipoDesktop.java
@@ -34,35 +43,43 @@ Computec_EFT/
 │   │   │   ├── FactorForma.java
 │   │   │   ├── Usuario.java
 │   │   │   └── Venta.java
-│   │   ├── util/                         # ConexionDB, validadores, helpers
+│   │   ├── util/                         
 │   │   │   ├── ConexionDB.java
+│   │   │   ├── GeneradorReportePDFBox.java
 │   │   │   └── Mensajes.java
-│   │   └── view/                         # MainFrame y formularios
-│   │   │   ├── ClienteEditForm.java
-│   │   │   ├── ClienteForm.java
-│   │   │   ├── ClienteListForm.java
-│   │   │   ├── EquipoEditForm.java
-│   │   │   ├── EquipoForm.java
-│   │   │   ├── EquipoListPanel.java
-│   │   │   ├── FormularioBase.java
-│   │   │   ├── LoginFrame.java
-│   │   │   ├── MainFrame.java
-│   │   │   ├── PanelBienvenida.java
-│   │   │   ├── PanelListadoBase.java
-│   │   │   ├── ReporteVentasPanel.java
-│   │   │   ├── UsuarioForm.java
-│   │   │   ├── UsuarioListPanel.java
-│   │   │   ├── VentaForm.java
-│   │   │   └── VentaListPanel.java
+│   │   └── view/                        
+│   │       ├── ClienteEditForm.java
+│   │       ├── ClienteForm.java
+│   │       ├── ClienteListForm.java
+│   │       ├── EquipoEditForm.java
+│   │       ├── EquipoForm.java
+│   │       ├── EquipoListPanel.java
+│   │       ├── FormularioBase.java
+│   │       ├── LoginFrame.java
+│   │       ├── MainFrame.java
+│   │       ├── PanelBienvenida.java
+│   │       ├── PanelListadoBase.java
+│   │       ├── ReporteVentasPanel.java
+│   │       ├── UsuarioForm.java
+│   │       ├── UsuarioListPanel.java
+│   │       ├── VentaForm.java
+│   │       └── VentaListPanel.java
+│   ├── test/
+│   │   └── dao/                       
+│   │       ├── ClienteDAOTest.java
+│   │       ├── EquipoDAOTest.java
+│   │       ├── UsuarioDAOTest.java
+│   │       └── VentaDAOTest.java
 │   ├── nbproject/
 │   ├── build.xml
 │   └── manifest.mf
-├── docs/                                 # Documentación técnica, UML, SQL, Javadoc
-│   ├── UML_ComputecEFT/            
-│   ├── Computec_DB.sql             
-│   └── javadoc/                    
-├── lib/                                  # Librerías externas (.jar)
-└── README.md                             # Archivo de documentación principal
+├── docs/                               
+│   ├── javadoc/     
+│   ├── Computec_DB.sql          
+│   ├── UML_ComputecEFT.png             
+│   └── UML_ComputecEFT_horizontal.png                  
+├── lib/                             
+└── README.md                            
 
 ```
 
@@ -89,19 +106,19 @@ Computec_EFT/
 
 ### Datos iniciales
 
-- 3 equipos desktop
-- 2 equipos laptop
+- 5 equipos (3 desktop, 2 laptop)
 - 2 clientes registrados
-- 2 usuarios registrados
+- 3 usuarios con roles diferenciados
 
 ### 👥 Usuarios de prueba
 
 Estos usuarios están pre-cargados en la base de datos para facilitar el acceso y evaluación del sistema:
 
-| Nombre         | Usuario       | Clave      | Rol            |
-|----------------|---------------|------------|----------------|
-| Pilar Ramírez  | pilar_admin   | admin123   | administrativo |
-| Luis Pérez     | luis_ventas   | ventas123  | vendedor       |
+| Nombre         | Usuario        | Clave      | Rol            |
+|----------------|----------------|------------|----------------|
+| Pilar Mamani   | pilar_admin    | admin123   | administrativo |
+| Miguel Vargas  | miguel_ventas  | ventas123  | vendedor       |
+| Camila Rojas   | camila_ventas  | ventas321  | vendedor       |
 
 - El usuario **administrativo** tiene acceso a gestión de equipos, usuarios y clientes.
 - El usuario **vendedor** tiene acceso a registrar ventas y visualizar historial.
@@ -110,46 +127,35 @@ El script de creación se encuentra en [`docs/computec_db.sql`](docs/computec_db
 
 ---
 
-## ✅ Funcionalidades implementadas (v1.3)
-- Aplicación del **patrón Decorator** para descuentos:
-  - `SinDescuento`, `DescuentoEstudiante`
-- **Formulario de ventas** actualizado:
-  - Checkbox para aplicar descuento estudiante (15%)
-  - Cálculo dinámico del monto final con descuento
-  - Visualización del monto final en la interfa
-- **Login funcional** con validación de credenciales
-- **Control de acceso** por rol (administrativo / vendedor)
-- **MainFrame dinámico** con menú adaptado según el rol
-- **Cierre de sesión** con retorno al LoginFrame
-- **Salida del sistema** desde el menú
-- **DAO completos** para Usuario, Cliente, Equipo y Venta
-- **Conexión estable a MySQL** mediante `ConexionDB` con patrón Singleton
-- **Formulario “Registrar cliente”** con validación de campos
-- **Formulario “Registrar equipo”** con campos condicionales según tipo
-- **Formulario “Registrar usuario”** accesible solo por administradores
-- **Formulario “Registrar venta”** con selección de cliente y equipo
-- **Listado de ventas con filtro** por tipo de equipo
-- **Listados reutilizables** con `PanelListadoBase`
-- **Visualización de equipos** con filtros por tipo
-- **Edición de clientes y equipo**s con formularios dinámicos
-- **Listado de usuarios** con búsqueda por nombre
-- **Estructura modular y mantenible** con herencia y reutilización de formularios
+## ✅ Funcionalidades implementadas (v1.4)
+- **Seguridad y acceso**
+  - Login funcional con validación de credenciales
+  - Control de acceso por rol (administrativo / vendedor)
+  - Menú dinámico en `MainFrame` según el rol
+  - Cierre de sesión y salida del sistema
+- **Arquitectura y patrones**
+  - Singleton: conexión única a la base de datos (`ConexionDB`)
+  - Command: encapsulación de acciones como registrar y actualizar entidades
+  - Decorator: lógica de descuentos aplicables en ventas
+- **Gestión de datos**
+  - Formularios para registrar, editar y listar:
+    - Clientes, equipos, usuarios, ventas
+  - Validación obligatoria de campos
+  - Campos condicionales según tipo de equipo (desktop/laptop)
+  - Paneles reutilizables con `PanelListadoBase`
+- **Reportes**
+  - Listado de ventas con filtro por tipo de equipo
+  - Reporte de resumen de ventas (cantidad y monto total)
+  - Exportación a PDF con `GeneradorReportePDFBox`
+- **Pruebas**
+  - Pruebas unitarias con JUnit para DAOs
+  - Validación de inserción, búsqueda y eliminación
 
 ## 🖥️ Funcionalidades en desarrollo
 
-- **Visualización de equipos** con filtros por tipo y características
-+ **Validación robusta** para evitar duplicados y errores de entrada
-+ **Controladores intermedios** para desacoplar lógica de negocio
-
----
-
-## 🧪 Pruebas unitarias
-
-Se incluirán pruebas automatizadas con JUnit para validar:
-
-- Inserción y recuperación de datos
-- Validación de campos
-- Flujo completo entre UI, DAO y base de datos
+- **Pruebas de integración** para verificar flujo de ejecución completo
+- **Administración de descuentos** mediante un formulario que permita definir descuentos por tipo, asi como activarlos y desactivarlos según la necesidad
+- **Gestión avanzada de usuarios** permitiendo la edición de usuarios existentes, la eliminación, asi como también activar o desactivar temporalmente usuarios
 
 ---
 
@@ -170,8 +176,18 @@ La documentación técnica generada con Javadoc esta disponible en la carpeta [`
 
 - **Java 8+**
 - **MySQL 8.0+**
-- **Driver JDBC MySQL** (`mysql-connector-java`)
 - **IDE recomendado**: NetBeans, IntelliJ o Eclipse
+- **Librerías requeridas:**
+  - boxable-1.5.jar
+  - guava-31.1-jre.jar
+  - hamcrest-core-1.3.jar
+  - jcalendar-1.4.jar
+  - junit-4.13.2.jar
+  - mysql-connector-j-9.4.0.jar
+  - pdfbox-app-2.0.35.jar
+  - slf4j-api-1.7.36.jar
+
+Las librerías están incluidas en la carpeta `/lib` si es que se necesitara cargarlas de forma manual.
 
 ---
 
@@ -181,18 +197,17 @@ La documentación técnica generada con Javadoc esta disponible en la carpeta [`
 2. Abre el proyecto `ComputecEFT` en tu IDE.
 3. Asegúrate de tener MySQL corriendo y ejecuta el script `docs/Computec_DB.sql`.
 4. Configura correctamente la clase `DatabaseConnection` con tus credenciales.
-5. Ejecuta `ComputeApp.java` para iniciar la interfaz.
+5. Ejecuta `SistemaComputec.java` para iniciar la interfaz.
 
 ---
 
 ## 🧭 Próximos pasos
 
-- Aplicar patrón Command para encapsular acciones como registrar venta y actualizar stock
-- Implementar pruebas unitarias con JUnit
-- Generar reportes de ventas por vendedor y por tipo de equipo
+- Implementar pruebas de integración
+- Mejorar control de errores y mensajes al usuario
 
 ---
 
-**Autor**: Miguel Vargas
-**Versión actual**: 1.3
-**Fecha**: Octubre 2025
+- **Autor**: Miguel Vargas
+- **Versión actual**: 1.4
+- **Fecha**: Octubre 2025

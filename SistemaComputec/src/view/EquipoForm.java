@@ -1,11 +1,12 @@
 package view;
 
-import dao.EquipoDAO;
 import model.Equipo;
 import model.EquipoDesktop;
 import model.EquipoLaptop;
 import model.FactorForma;
 import util.Mensajes;
+import command.Invoker;
+import command.RegistrarEquipoCommand;
 
 import javax.swing.*;
 
@@ -110,6 +111,7 @@ public class EquipoForm extends FormularioBase {
      */
     @Override
     protected void guardar() {
+        // Validaciones de campos
         String modelo = txtModelo.getText().trim();
         String cpu = txtCpu.getText().trim();
         String unidadDisco = txtUnidadDisco.getText().trim();
@@ -154,19 +156,14 @@ public class EquipoForm extends FormularioBase {
             equipo.setStock(stock);
             equipo.setTipo(tipo);
 
-            boolean exito = new EquipoDAO().insertarEquipo(equipo);
-            if (exito) {
-                Mensajes.exito("Equipo registrado correctamente.");
-                limpiar();
-            } else {
-                Mensajes.error("Error al registrar equipo.");
-            }
+            // Ejecutar comando
+            new Invoker().ejecutar(new RegistrarEquipoCommand(equipo));
+            limpiar();
 
         } catch (NumberFormatException ex) {
             Mensajes.error("Verifica los campos numéricos (disco, RAM, precio, stock, etc).");
         }
-
-}
+    }
 
     /**
      * Limpia todos los campos del formulario.

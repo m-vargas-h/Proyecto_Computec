@@ -3,6 +3,7 @@ package view;
 import dao.UsuarioDAO;
 import dao.VentaDAO;
 import model.Venta;
+import util.GeneradorReportePDFBox;
 
 import com.toedter.calendar.JDateChooser;
 import javax.swing.*;
@@ -66,6 +67,25 @@ public class ReporteVentasPanel extends PanelListadoBase {
         btnFiltrar.addActionListener(e -> cargarDatos());
         btnLimpiar.addActionListener(e -> limpiarFiltros());
 
+        JButton btnPDF = new JButton("Exportar PDF");
+        btnPDF.addActionListener(e -> {
+            String vendedor = (String) comboVendedor.getSelectedItem();
+            String tipoEquipo = (String) comboTipoEquipo.getSelectedItem();
+            String fechaDia = dateFechaDia.getDate() != null
+                ? new SimpleDateFormat("yyyy-MM-dd").format(dateFechaDia.getDate())
+                : "";
+            String desde = dateDesde.getDate() != null
+                ? new SimpleDateFormat("yyyy-MM-dd").format(dateDesde.getDate())
+                : "";
+            String hasta = dateHasta.getDate() != null
+                ? new SimpleDateFormat("yyyy-MM-dd").format(dateHasta.getDate())
+                : "";
+
+            GeneradorReportePDFBox.guardar(modeloTabla, lblTotalVentas.getText(), lblTotalRecaudado.getText(),
+                vendedor, tipoEquipo, fechaDia, desde, hasta);
+        });
+
+
         JPanel contenedorFiltros = new JPanel(new BorderLayout());
         contenedorFiltros.add(panelFiltros, BorderLayout.CENTER);
         contenedorFiltros.add(btnFiltrar, BorderLayout.SOUTH);
@@ -73,6 +93,7 @@ public class ReporteVentasPanel extends PanelListadoBase {
         JPanel contenedorBotones = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         contenedorBotones.add(btnFiltrar);
         contenedorBotones.add(btnLimpiar);
+        contenedorBotones.add(btnPDF);
 
         contenedorFiltros.add(contenedorBotones, BorderLayout.SOUTH);
 

@@ -2,15 +2,19 @@ package view;
 
 import dao.ClienteDAO;
 import dao.EquipoDAO;
-import dao.VentaDAO;
 import model.Cliente;
 import model.Equipo;
 import model.Usuario;
 import model.Venta;
 import util.Mensajes;
 import decorator.*;
+import command.Invoker;
+import command.RegistrarVentaCommand;
 
 import javax.swing.*;
+
+
+
 import java.awt.event.ActionEvent;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -205,24 +209,19 @@ public class VentaForm extends FormularioBase {
             return;
         }
 
-        // Validación de stock
         EquipoDAO equipoDAO = new EquipoDAO();
         if (!equipoDAO.tieneStockDisponible(equipo.getIdEquipo())) {
             Mensajes.advertencia("El equipo seleccionado no tiene stock disponible.");
             return;
         }
 
-        // Cálculo de precio con descuento
         double precioBase = equipo.getPrecio();
         Descuento descuento = new SinDescuento();
-
         if (chkEstudiante.isSelected()) {
             descuento = new DescuentoEstudiante(descuento);
         }
-
         double precioFinal = descuento.aplicar(precioBase, equipo);
 
-        // Registrar la venta
         Venta venta = new Venta();
         venta.setRutCliente(clienteSeleccionado.getRut());
         venta.setIdEquipo(equipo.getIdEquipo());
@@ -230,15 +229,12 @@ public class VentaForm extends FormularioBase {
         venta.setFechaVenta(LocalDateTime.now());
         venta.setMontoVenta(BigDecimal.valueOf(precioFinal));
 
-        boolean exito = new VentaDAO().insertarVenta(venta);
-        if (exito) {
-            equipoDAO.descontarStock(equipo.getIdEquipo()); // Descuento de stock
-            Mensajes.exito("Venta registrada correctamente.");
-            cargarEquiposDisponibles();
-            limpiar();
-        } else {
-            Mensajes.error("Error al registrar la venta.");
-        }
+        // Ejecutar comando mediante invocador
+        Invoker invoker = new Invoker();
+        invoker.ejecutar(new RegistrarVentaCommand(venta));
+
+        cargarEquiposDisponibles();
+        limpiar();
     }
 
     /**

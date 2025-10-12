@@ -1,8 +1,9 @@
 package view;
 
-import dao.ClienteDAO;
 import model.Cliente;
 import util.Mensajes;
+import command.Invoker;
+import command.RegistrarClienteCommand;
 
 import javax.swing.*;
 
@@ -63,27 +64,12 @@ public class ClienteForm extends FormularioBase {
             return;
         }
 
-        ClienteDAO dao = new ClienteDAO();
-
-        // Validación de rut antes de insertar
-        if (dao.existeRut(rut)) {
-         Mensajes.advertencia(
-            "El RUT " + rut + " ya se encuentra registrado.\n" + 
-            "Por favor verifica los datos o edita el cliente existente."
-            );
-            return;
-        }
-
         Cliente cliente = new Cliente(rut, nombre, direccion, comuna, correo, telefono);
-        boolean exito = dao.insertarCliente(cliente);
 
-        if (exito) {
-            Mensajes.exito("Cliente registrado exitosamente.");
-            limpiar();
-        } else {
-            Mensajes.error("Error al registrar cliente.");
-        }
+        // Ejecutar comando
+        new Invoker().ejecutar(new RegistrarClienteCommand(cliente));
 
+        limpiar();
     }
 
     /**

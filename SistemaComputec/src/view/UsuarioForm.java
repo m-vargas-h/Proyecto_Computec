@@ -1,10 +1,11 @@
 package view;
 
-import dao.UsuarioDAO;
 import model.Usuario;
-import util.Mensajes;
+import command.Invoker;
+import command.RegistrarUsuarioCommand;
 
 import javax.swing.*;
+
 
 /**
  * Formulario para registrar nuevos usuarios en el sistema.
@@ -54,13 +55,9 @@ public class UsuarioForm extends FormularioBase {
         u.setClave(new String(txtClave.getPassword()));
         u.setRol(comboRol.getSelectedItem().toString());
 
-        boolean exito = new UsuarioDAO().insertarUsuario(u);
-        if (exito) {
-            Mensajes.exito("Usuario registrado correctamente.");
-            cerrar();
-        } else {
-            Mensajes.error("Error al registrar usuario.");
-        }
+        // Ejecutar comando
+        new Invoker().ejecutar(new RegistrarUsuarioCommand(u));
+        cerrar();
     }
 
     /**
