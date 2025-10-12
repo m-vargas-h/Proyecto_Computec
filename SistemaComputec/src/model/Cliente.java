@@ -25,12 +25,13 @@ public class Cliente {
      * @param correo Correo electrónico
      * @param telefono Número de teléfono
      */
-    public Cliente(String rut, String nombreCompleto, String direccion, String comuna, String correo, String telefono) {
+    public Cliente(String rut, String nombreCompleto, String direccion, String comuna, String correo, 
+            String telefono) {
         this.rut = rut;
         this.nombreCompleto = nombreCompleto;
         this.direccion = direccion;
         this.comuna = comuna;
-        this.correo = correo;
+        this.correo = correo;   
         this.telefono = telefono;
     }
 

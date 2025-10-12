@@ -12,7 +12,6 @@ import javax.swing.*;
  * Hereda de FormularioBase y permite modificar los datos del cliente.
  * 
  * @author Miguel Vargas
- * @version 1.0
  */
 public class ClienteEditForm extends FormularioBase {
 

@@ -69,7 +69,7 @@ public class GeneradorReportePDFBox {
             contentStream.endText();
             contentStream.close();
 
-            // 📊 Tabla con Boxable
+            // Tabla con Boxable
             float margin = 50;
             float yStart = landscape.getHeight() - 180;
             float tableWidth = landscape.getWidth() - 2 * margin;
@@ -97,7 +97,7 @@ public class GeneradorReportePDFBox {
 
             table.draw();
 
-            // 📌 Resumen final
+            // Resumen
             PDPageContentStream resumenStream = new PDPageContentStream(document, page, PDPageContentStream.AppendMode.APPEND, true);
             resumenStream.beginText();
             resumenStream.setFont(PDType1Font.HELVETICA_BOLD, 12);

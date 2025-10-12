@@ -12,9 +12,6 @@ import command.Invoker;
 import command.RegistrarVentaCommand;
 
 import javax.swing.*;
-
-
-
 import java.awt.event.ActionEvent;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
