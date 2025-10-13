@@ -172,6 +172,13 @@ La documentación técnica generada con Javadoc esta disponible en la carpeta [`
 
 ---
 
+## 📋 Gestión del proyecto
+
+Puedes revisar el tablero de planificación y seguimiento en Trello aquí:  
+👉 [Panel de Trello - Computec_EFT](https://trello.com/b/vgAuWYx1)
+
+---
+
 ## ⚙️ Requisitos técnicos
 
 - **Java 8+**
