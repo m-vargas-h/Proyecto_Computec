@@ -5,7 +5,7 @@
 
 **ComputecEFT** es una aplicación Java con interfaz gráfica que permite gestionar la venta de equipos computacionales (desktops y laptops) registrados en una base de datos MySQL. El sistema incluye funcionalidades para registrar clientes, equipos, usuarios y ventas, con una estructura de base de datos normalizada y una arquitectura Java modular.
 
-El proyecto está diseñado con enfoque en mantenibilidad, validación de datos, separación de responsabilidades y reutilización de componentes. Actualmente se encuentra en versión 1.4.1, con mejoras en la lógica de ventas, aplicación de descuentos mediante patrón Decorator, encapsulación de acciones con Command, generación de reportes en PDF, y visualización dinámica en la interfaz.
+El proyecto está diseñado con enfoque en mantenibilidad, validación de datos, separación de responsabilidades y reutilización de componentes. Actualmente se encuentra en versión 1.4, con mejoras en la lógica de ventas, aplicación de descuentos mediante patrón Decorator, encapsulación de acciones con Command, generación de reportes en PDF, y visualización dinámica en la interfaz.
 
 ---
 
@@ -127,7 +127,7 @@ El script de creación se encuentra en [`docs/computec_db.sql`](docs/computec_db
 
 ---
 
-## ✅ Funcionalidades implementadas (v1.4.1)
+## ✅ Funcionalidades implementadas (v1.4)
 - **Seguridad y acceso**
   - Login funcional con validación de credenciales
   - Control de acceso por rol (administrativo / vendedor)
@@ -216,5 +216,5 @@ Las librerías están incluidas en la carpeta `/lib` si es que se necesitara car
 ---
 
 - **Autor**: Miguel Vargas
-- **Versión actual**: 1.4.1
+- **Versión actual**: 1.4
 - **Fecha**: Octubre 2025
