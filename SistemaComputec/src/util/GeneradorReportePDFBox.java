@@ -29,18 +29,26 @@ public class GeneradorReportePDFBox {
             String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
             String nombreArchivo = "reporte_ventas_" + timestamp + ".pdf";
 
-            File carpeta = new File("reportes");
-            if (!carpeta.exists()) carpeta.mkdir();
+            // Ruta del archivo
+            String rutaBase = System.getProperty("user.dir");
+            File carpeta = new File(rutaBase, "reportes");
 
+            // Crear carpeta si no existe
+            if (!carpeta.exists()) carpeta.mkdirs();
+
+            // Crear archivo dentro de /reportes
             File archivo = new File(carpeta, nombreArchivo);
+
+            // Crear documento PDF
             PDDocument document = new PDDocument();
 
-            // ✅ Usamos dimensiones horizontales manualmente
+
+            // Dimensiones horizontales
             PDRectangle landscape = new PDRectangle(PDRectangle.LETTER.getHeight(), PDRectangle.LETTER.getWidth());
             PDPage page = new PDPage(landscape);
             document.addPage(page);
 
-            // 🧾 Encabezado con filtros
+            // Encabezado con filtros
             PDPageContentStream contentStream = new PDPageContentStream(document, page);
             contentStream.setFont(PDType1Font.HELVETICA, 10);
             contentStream.beginText();

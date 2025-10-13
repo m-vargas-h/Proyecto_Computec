@@ -8,7 +8,7 @@ import java.sql.SQLException;
  * Clase Singleton para gestionar la conexión a la base de datos MySQL.
  * Proporciona una única instancia reutilizable en todo el sistema.
  * 
- * @author Miguel
+ * @author Miguel Vargas
  */
 public class ConexionDB {
 
